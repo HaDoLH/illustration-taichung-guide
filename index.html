@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>台中插畫展 口袋名單｜2026 非官方逛展小幫手</title>
+<meta name="description" content="2026 台中國際插畫博覽會（12/24–12/27 臺中國際會展中心）非官方逛展小幫手：454 攤搜尋、篩選、收藏口袋名單、逛過打勾。">
+<meta name="theme-color" content="#e8ebe8">
+<!-- 先不讓 Google 收錄：地圖完成、正式公開分享時再刪掉這行 -->
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* ============================================================
+   設計變數：改這裡就能換整體配色
+   配色邏輯：底色是冷調的鼠尾草灰，文字與線條跟著走「冷灰綠」同一個色溫；
+            重點色用官網鈷藍的互補色「陶土橘＋芥末黃」，冷底配暖色更跳，
+            跟官網放在一起不打架、又分得出是不同網站；鈷藍只留在頂部斜紋當呼應
+   ============================================================ */
+:root{
+  --paper:#e8ebe8;      /* 底色：鼠尾草灰（帶一點綠的冷灰） */
+  --card:#ffffff;       /* 卡片底色 */
+  --ink:#1f2421;        /* 主文字：墨綠黑 */
+  --ink-2:#565e59;      /* 次要文字 */
+  --ink-3:#858c87;      /* 提示文字 */
+  --line:#d5dbd6;       /* 分隔線、按鈕外框 */
+  --main:#c8511f;       /* 主色：陶土橘（攤位號、位置卡、區域標籤） */
+  --main-ink:#a8410f;   /* 主色的深一階：小字用，讀起來比較清楚 */
+  --main-soft:#fde8d8;  /* 主色的淺底 */
+  --heart:#e0457b;      /* 愛心：莓果粉 */
+  --heart-soft:#fde3ec;
+  --mustard:#f2b33d;    /* 點綴：芥末黃（頂部斜紋） */
+  --cobalt:#0047c2;     /* 官網鈷藍：只用在斜紋，當作跟官網的連結 */
+  --done:#5a8a3c;       /* 已逛過：橄欖綠 */
+  --done-soft:#e8f1df;
+  --radius:16px;        /* 卡片圓角 */
+  --nav-h:62px;         /* 底部選單高度 */
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* ---------- 頂部：航空信封斜紋 + 標題 + 搜尋 ---------- */
+/* 斜紋：陶土橘 → 芥末黃 → 官網鈷藍，中間用白色隔開，像航空信封的邊 */
+.stripe{height:6px;background:repeating-linear-gradient(-45deg,var(--main) 0 12px,#fff 12px 16px,var(--mustard) 16px 28px,#fff 28px 32px,var(--cobalt) 32px 44px,#fff 44px 48px)}
+header{position:sticky;top:0;z-index:20;background:rgba(232,235,232,.92); /* = 底色 #e8ebe8 的 92% 透明版 */
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);  /* 毛玻璃：捲動時後面內容霧霧透出 */
+  border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding-top:10px}
+/* clamp(最小, 理想, 最大)：螢幕窄時字自動縮小，最小 17px、最大 20px；nowrap＝標題不准斷行 */
+.head h1{margin:0;font-size:clamp(17px,5.4vw,20px);font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.head small{color:var(--ink-3);font-size:12px;letter-spacing:.08em;white-space:nowrap} /* 放不下就整句換到下一行，不會被擠成直的 */
+.search{position:relative;margin:10px 0 12px}
+.search input{width:100%;font:inherit;font-size:16px; /* 16px 以上 iPhone 才不會自動放大 */
+  padding:10px 38px 10px 40px;border:1.5px solid var(--line);border-radius:999px;background:#fff;outline:none}
+.search input:focus{border-color:var(--main)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--ink-3);fill:none;stroke-width:2}
+.search .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;color:var(--ink-3);font-size:18px}
+
+/* ---------- 篩選籤（膠囊按鈕） ---------- */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .n{opacity:.6;margin-left:3px;font-size:12px}
+.sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+
+main{padding:12px 0 calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
+.count{font-size:13px;color:var(--ink-3);margin:2px 0 10px}
+
+/* ---------- 展商卡片 ---------- */
+.list{display:grid;gap:8px}
+.card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:10px 10px 10px 10px;
+  box-shadow:0 1px 0 var(--line);content-visibility:auto;contain-intrinsic-size:0 76px} /* content-visibility：畫面外的卡片先不畫，454 張滑起來才順 */
+.card .logo{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--line)}
+.card .info{flex:1;min-width:0;text-align:left}
+.card .nm{font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .meta{font-size:12.5px;color:var(--ink-2);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.booth{font-weight:700;color:var(--main-ink);background:var(--main-soft);border-radius:6px;padding:0 6px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.card.done{opacity:.55}
+.card.done .nm{text-decoration:line-through}
+
+/* 愛心按鈕 */
+.heart{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.heart svg{width:24px;height:24px;stroke:var(--ink-3);fill:none;stroke-width:2;transition:transform .15s}
+.heart.on svg{stroke:var(--heart);fill:var(--heart)}
+.heart:active svg{transform:scale(1.25)}
+
+/* ---------- 口袋名單 ---------- */
+.sum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.sum b{font-size:22px}
+.sum .grow{flex:1 0 auto;white-space:nowrap} /* 統計文字不換行；空間不夠時，按鈕自己換到下一行 */
+.btn{padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grp{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.zone{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--main);color:#fff;font-size:13px}
+.chk{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.chk span{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
+.chk.on span{background:var(--done);border-color:var(--done)}
+.empty{text-align:center;color:var(--ink-3);padding:48px 20px}
+.empty .big{font-size:40px}
+.note{font-size:12px;color:var(--ink-3);margin-top:22px;line-height:1.7}
+
+/* ---------- 底部選單 ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.95);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--ink-3);position:relative}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+.tab.on{color:var(--ink);font-weight:700}
+.tab .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--heart);color:#fff;font-size:11px;line-height:18px;font-weight:700}
+
+/* ---------- 詳細資料（從下方滑上來的抽屜） ---------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(31,36,33,.4); /* = 主文字色的 40% 透明，當遮罩 */opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:88vh;overflow-y:auto;background:var(--paper);
+  border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .25s ease;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.sheet.show{transform:none}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 4px}
+.sheet .top{display:flex;gap:12px;align-items:center;padding:8px 0 12px}
+.sheet .top img{width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--line)}
+.sheet h2{margin:0;font-size:19px;line-height:1.35}
+.sheet .x{margin-left:auto;align-self:flex-start;width:36px;height:36px;border-radius:50%;background:#fff;font-size:20px;color:var(--ink-2)}
+.where{background:var(--main);color:#fff;border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.where .code{font-size:26px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.where small{display:block;opacity:.85;font-size:12.5px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.act{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:700}
+.act.fav.on{background:var(--heart-soft);border-color:var(--heart);color:var(--heart)}
+.act.vis.on{background:var(--done-soft);border-color:var(--done);color:var(--done)}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 12px;padding:0 16px;scrollbar-width:none;
+  scroll-padding-inline:16px} /* 對齊點往內縮 16px，跟左右留白一致；不然一打開就會自動偏移 16px */
+.gallery::-webkit-scrollbar{display:none}
+.gallery img{flex:none;width:72%;max-width:300px;aspect-ratio:1;
+  object-fit:contain;            /* contain＝整張作品完整放進框裡，不裁切（cover 會裁掉頭尾） */
+  border-radius:12px;background:#fff;scroll-snap-align:start}
+.sheet h3 small{font-weight:400;letter-spacing:0}
+/* 作品圖左右箭頭：只在「有滑鼠」的裝置出現（電腦）；手機用手指滑就好，不顯示 */
+.gal{position:relative}
+.gal .arw{display:none}
+@media (hover:hover) and (pointer:fine){
+  .gal .arw{display:grid;place-items:center;position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+    width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);
+    font-size:22px;line-height:1;color:var(--ink)}
+  .gal .arw:hover{background:#fff}
+  .gal .arw.l{left:4px}
+  .gal .arw.r{right:4px}
+  .gal .arw[hidden]{display:none}
+}
+.sheet h3{font-size:13px;color:var(--ink-3);letter-spacing:.08em;margin:16px 0 4px}
+.sheet p{margin:0;white-space:pre-line;color:var(--ink-2)}
+.more-txt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.more-txt.open{display:block}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{text-decoration:none}
+
+/* 小提示（例如「已複製」） */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+  background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 沒開 JavaScript 時（或搜尋引擎）看到的說明 -->
+<noscript><div class="wrap" style="padding:20px">這是 2026 台中國際插畫博覽會的非官方逛展小幫手，需要開啟 JavaScript 才能使用。</div></noscript>
+
+<header>
+  <div class="stripe"></div>
+  <div class="wrap">
+    <div class="head"><h1>台中插畫展 口袋名單</h1><small>2026・非官方</small></div>
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜尋品牌名稱或攤位號" autocomplete="off">
+      <button class="clr" id="clr" aria-label="清除" hidden>×</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main><div class="wrap" id="view"></div></main>
+
+<nav aria-label="主選單"><div class="wrap">
+  <button class="tab" data-tab="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>探索</button>
+  <button class="tab" data-tab="list"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>口袋名單<b class="badge" id="badge" hidden>0</b></button>
+  <button class="tab" data-tab="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>攤位圖</button>
+</div></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="wrap" id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<!-- 展商資料（由 更新資料.py 產生） -->
+<script src="data.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   小工具
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const IMG = "https://wbazcfeclouabkeqmfgc.supabase.co/storage/v1/render/image/public/";
+// 圖片走官方圖床的「縮圖服務」：原圖動輒 800KB，縮到需要的尺寸只要幾十 KB
+// 一定要寬高都給：只給寬度的話，它會保留原高度、把圖裁成一條細長條
+//   cover   ＝ 置中裁成正方形（Logo 用）
+//   contain ＝ 整張縮進正方形、不裁切（作品圖用）
+const img = (p, w, mode = "cover") => p ? `${IMG}${p}?width=${w}&height=${w}&resize=${mode}&quality=70` : "";
+
+/* 國籍代碼 → 中文（不用國旗 emoji：Windows 電腦顯示不出來，只會變成 TW 兩個字） */
+const COUNTRY = {TW:"台灣",KR:"韓國",HK:"香港",JP:"日本",TH:"泰國",MO:"澳門",MY:"馬來西亞",
+  CN:"中國",SG:"新加坡",PH:"菲律賓",FR:"法國",AR:"阿根廷",PS:"巴勒斯坦"};
+const flag = c => COUNTRY[c] || c;
+/* 展商介紹裡有人打了 **粗體** 記號，顯示前清掉 */
+const clean = s => String(s || "").replace(/\*\*/g, "");
+
+/* 攤位號拆解：A-1315 → A 區、第 13 排、第 15 號（排號是依編號規律推估）
+   order 用來排序：照「區 → 排 → 號」，比單純文字排序更接近實際走的順序 */
+function parseBooth(b){
+  const m = /^([A-Z])-(\d+)$/.exec(b || "");
+  if(!m) return {zone:"?", row:0, seat:0, order:"Z"};
+  const n = +m[2], row = Math.floor(n/100), seat = n % 100;
+  return {zone:m[1], row, seat, order:`${m[1]}${String(row).padStart(3,"0")}${String(seat).padStart(3,"0")}`};
+}
+
+/* ============================================================
+   資料準備
+   ============================================================ */
+const EX = (window.EXHIBITORS || []).map(e => ({...e, ...parseBooth(e.b)}));
+EX.sort((a,b) => a.order.localeCompare(b.order));
+const BY_ID = Object.fromEntries(EX.map(e => [e.id, e]));
+
+/* ============================================================
+   收藏與「逛過」：存在這支手機的瀏覽器裡（localStorage）
+   ============================================================ */
+const KEY = "itc26-pocket-v1";
+let pocket = {};                       // { 展商id: {v: 是否逛過} }
+try{ pocket = JSON.parse(localStorage.getItem(KEY)) || {} }catch(e){}
+for(const id in pocket) if(!BY_ID[id]) delete pocket[id];   // 資料更新後消失的展商自動清掉
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(pocket)) }catch(e){} updateBadge(); };
+const isFav = id => !!pocket[id];
+const isDone = id => !!(pocket[id] && pocket[id].v);
+function toggleFav(id){ isFav(id) ? delete pocket[id] : (pocket[id] = {v:0}); save(); }
+function toggleDone(id){ if(!pocket[id]) pocket[id] = {v:0}; pocket[id].v = pocket[id].v ? 0 : 1; save(); }
+function updateBadge(){ const n = Object.keys(pocket).length; const b = $("#badge"); b.textContent = n; b.hidden = !n; }
+
+/* ============================================================
+   畫面狀態
+   ============================================================ */
+const st = { tab:"explore", q:"", zone:"", country:"", type:"", hideDone:false };
+
+/* 搜尋比對：名稱或攤位號都可以；攤位號可打 a801、A801、A-801 */
+const norm = s => s.toLowerCase().replace(/[\s\-－]/g, "");
+function matchQ(e){
+  if(!st.q) return true;
+  const q = norm(st.q);
+  return norm(e.n).includes(q) || norm(e.b).includes(q);
+}
+
+/* ---------- 篩選籤 ---------- */
+function renderChips(){
+  const box = $("#chips");
+  if(st.tab !== "explore"){ box.innerHTML = ""; return; }
+  const base = EX.filter(matchQ);
+  const cnt = f => base.filter(f).length;
+  const zones = ["A","B","C"].filter(z => EX.some(e => e.zone === z));
+  const topC = ["TW","KR","HK","JP","TH"];
+  const chip = (on, label, n, attr) => `<button class="chip${on?" on":""}" ${attr}>${label}${n!=null?`<span class="n">${n}</span>`:""}</button>`;
+  box.innerHTML =
+    chip(!st.zone, "全部區域", null, `data-zone=""`) +
+    zones.map(z => chip(st.zone===z, `${z} 區`, cnt(e=>e.zone===z), `data-zone="${z}"`)).join("") +
+    `<span class="sep"></span>` +
+    topC.map(c => chip(st.country===c, COUNTRY[c], cnt(e=>e.c===c), `data-country="${c}"`)).join("") +
+    chip(st.country==="other", "其他國家", cnt(e=>!topC.includes(e.c)), `data-country="other"`) +
+    `<span class="sep"></span>` +
+    chip(st.type==="公司", "公司品牌", cnt(e=>e.t==="公司"), `data-type="公司"`);
+}
+
+/* ---------- 一張展商卡片 ---------- */
+function cardHTML(e, withCheck){
+  const fav = isFav(e.id), done = isDone(e.id);
+  return `<div class="card${withCheck&&done?" done":""}" data-open="${e.id}">
+    ${withCheck ? `<button class="chk${done?" on":""}" data-done="${e.id}" aria-label="逛過了"><span>${done?"✓":""}</span></button>` : ""}
+    <img class="logo" loading="lazy" alt="" src="${img(e.logo,120)}">
+    <div class="info"><div class="nm">${esc(e.n)}</div>
+      <div class="meta"><span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}</div></div>
+    <button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋名單"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button>
+  </div>`;
+}
+
+/* ---------- 探索分頁 ---------- */
+function renderExplore(){
+  const list = EX.filter(e =>
+    matchQ(e) &&
+    (!st.zone || e.zone === st.zone) &&
+    (!st.country || (st.country === "other" ? !["TW","KR","HK","JP","TH"].includes(e.c) : e.c === st.country)) &&
+    (!st.type || e.t === st.type));
+  $("#view").innerHTML =
+    `<p class="count">共 ${list.length} 攤${list.length===EX.length?"":`（全部 ${EX.length} 攤）`}・點卡片看作品，按 ♥ 加入口袋名單</p>` +
+    (list.length ? `<div class="list">${list.map(e => cardHTML(e,false)).join("")}</div>`
+                 : `<div class="empty"><div class="big">🔍</div>找不到符合的攤位，換個關鍵字試試</div>`) +
+    `<p class="note">資料來源：台中國際插畫博覽會官網展商名單，更新於 ${esc(window.UPDATED||"")}。本頁為非官方整理，排數由攤位編號推估，一切以現場與官方公告為準。</p>`;
+}
+
+/* ---------- 口袋名單分頁：依「區 → 排」分組，照順路順序排 ---------- */
+function renderList(){
+  const all = EX.filter(e => isFav(e.id));
+  const doneN = all.filter(e => isDone(e.id)).length;
+  if(!all.length){
+    $("#view").innerHTML = `<div class="empty"><div class="big">💌</div>口袋名單還是空的<br>到「探索」按 ♥ 收藏想去的攤位</div>`;
+    return;
+  }
+  const list = all.filter(e => matchQ(e) && !(st.hideDone && isDone(e.id)));
+  let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneN}</b> 攤</div>
+    <button class="btn${st.hideDone?" pri":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button>
+    <button class="btn" id="copy">複製清單</button></div>`;
+  let last = "";
+  for(const e of list){
+    const g = `${e.zone}${e.row}`;
+    if(g !== last){ html += `<div class="grp"><span class="zone">${e.zone}</span>${e.zone} 區・第 ${e.row} 排</div>`; last = g; }
+    html += cardHTML(e, true);
+  }
+  if(!list.length) html += `<div class="empty">${st.hideDone?"🎉 收藏的都逛完了！":"沒有符合搜尋的攤位"}</div>`;
+  html += `<p class="note">照「區 → 排 → 號」排序，同一排的攤位會排在一起，照順序走比較不會繞路。左邊方框打勾＝逛過了。<br>
+    ⚠️ 收藏只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。</p>`;
+  $("#view").innerHTML = html;
+}
+
+/* ---------- 攤位圖分頁（官方公布後補上） ---------- */
+function renderMap(){
+  $("#view").innerHTML = `<div class="empty"><div class="big">🗺️</div><b>攤位圖整理中</b><br>
+    官方公布攤位平面圖後會更新在這裡，<br>屆時口袋名單的攤位會直接在地圖上亮起來。<br><br>
+    目前可以先用攤位號找：<span class="booth">A-1315</span> ＝ A 區第 13 排</div>`;
+}
+
+function render(){
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === st.tab));
+  $("#searchBox").hidden = st.tab === "map";
+  renderChips();
+  ({explore:renderExplore, list:renderList, map:renderMap})[st.tab]();
+}
+
+/* ============================================================
+   詳細資料抽屜
+   ============================================================ */
+let openId = null;
+function sheetHTML(e){
+  const fav = isFav(e.id), done = isDone(e.id);
+  const link = (u, t) => u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : "";
+  return `<div class="grab"></div>
+    <div class="top"><img alt="" src="${img(e.logo,160)}"><div><h2>${esc(e.n)}</h2>
+      <div class="meta" style="font-size:13px;color:var(--ink-2)">${COUNTRY[e.c]||esc(e.c)}・${e.t}</div></div>
+      <button class="x" data-close aria-label="關閉">×</button></div>
+    <div class="where"><div class="code">${esc(e.b)}</div><div>${e.zone} 區・第 ${e.row} 排・${e.seat} 號<small>排數依編號推估，以現場為準</small></div></div>
+    <div class="acts">
+      <button class="act fav${fav?" on":""}" data-fav="${e.id}">${fav?"♥ 已收藏":"♡ 加入口袋"}</button>
+      <button class="act vis${done?" on":""}" data-done="${e.id}">${done?"✓ 逛過了":"□ 標記逛過"}</button>
+    </div>
+    ${e.img.length ? `<div class="gal">
+      <button class="arw l" data-gal="-1" aria-label="上一張" hidden>‹</button>
+      <div class="gallery">${e.img.map(p => `<img loading="lazy" alt="作品" src="${img(p,500,"contain")}">`).join("")}</div>
+      <button class="arw r" data-gal="1" aria-label="下一張">›</button></div>` : ""}
+    ${e.d ? `<h3>品牌介紹 <small>（點文字展開）</small></h3><p class="more-txt" data-more>${esc(clean(e.d))}</p>` : ""}
+    ${e.g && e.g !== e.d ? `<h3>商品與服務</h3><p class="more-txt" data-more>${esc(clean(e.g))}</p>` : ""}
+    <div class="links">${link(e.ig,"Instagram")}${link(e.fb,"Facebook")}${link(e.web,"作品集網站")}
+      ${link(`https://illustrationtaipei.com/taichung/exhibitors/${e.id}`,"官網頁面 ↗")}</div>`;
+}
+function openSheet(id){
+  openId = id;
+  $("#sheetIn").innerHTML = sheetHTML(BY_ID[id]);
+  $("#sheet").scrollTop = 0;
+  $("#scrim").classList.add("show"); $("#sheet").classList.add("show");
+  history.pushState({sheet:1}, "");      // 讓手機的「返回鍵」可以關掉抽屜，而不是離開網頁
+}
+function closeSheet(fromPop){
+  if(!openId) return;
+  openId = null;
+  $("#scrim").classList.remove("show"); $("#sheet").classList.remove("show");
+  if(!fromPop) history.back();
+}
+window.addEventListener("popstate", () => { if(openId) closeSheet(true); });
+
+/* 作品圖捲到最左／最右時，把那一邊的箭頭藏起來 */
+document.addEventListener("scroll", ev => {
+  const g = ev.target;
+  if(!(g instanceof Element) || !g.classList.contains("gallery")) return;
+  const box = g.parentElement;
+  box.querySelector(".arw.l").hidden = g.scrollLeft < 4;
+  box.querySelector(".arw.r").hidden = g.scrollLeft + g.clientWidth > g.scrollWidth - 4;
+}, true);   // true＝在捕捉階段監聽，才收得到「圖片列」自己的捲動
+
+/* ============================================================
+   點擊事件（全部集中在這裡處理）
+   ============================================================ */
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-gal],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim");
+  if(!t) return;
+  if(t.dataset.gal){   // 電腦版作品圖箭頭：一次捲動約一張圖的寬度
+    const g = t.parentElement.querySelector(".gallery");
+    const step = (g.querySelector("img")?.offsetWidth || 300) + 8;
+    g.scrollBy({left: step * +t.dataset.gal, behavior: "smooth"});
+    return;
+  }
+  if(t.dataset.fav){ toggleFav(t.dataset.fav); refresh(); toast(isFav(t.dataset.fav) ? "♥ 已加入口袋名單" : "已移出口袋名單"); return; }
+  if(t.dataset.done){ toggleDone(t.dataset.done); refresh(); return; }
+  if(t.dataset.close !== undefined || t.id === "scrim"){ closeSheet(); return; }
+  if(t.dataset.more !== undefined){ t.classList.toggle("open"); return; }
+  if(t.dataset.open){ openSheet(t.dataset.open); return; }
+  if(t.dataset.zone !== undefined){ st.zone = st.zone === t.dataset.zone ? "" : t.dataset.zone; render(); return; }
+  if(t.dataset.country){ st.country = st.country === t.dataset.country ? "" : t.dataset.country; render(); return; }
+  if(t.dataset.type){ st.type = st.type === t.dataset.type ? "" : t.dataset.type; render(); return; }
+  if(t.classList.contains("tab")){ st.tab = t.dataset.tab; location.hash = st.tab; render(); scrollTo(0,0); return; }
+  if(t.id === "hideDone"){ st.hideDone = !st.hideDone; render(); return; }
+  if(t.id === "copy"){ copyList(); return; }
+  if(t.id === "clr"){ $("#q").value = ""; st.q = ""; $("#clr").hidden = true; render(); return; }
+});
+
+/* 收藏/打勾後：重畫列表，但保留捲動位置；抽屜開著就一起更新 */
+function refresh(){
+  const y = scrollY; render(); scrollTo(0, y);
+  if(openId){ const s = $("#sheet").scrollTop; $("#sheetIn").innerHTML = sheetHTML(BY_ID[openId]); $("#sheet").scrollTop = s; }
+}
+
+/* 搜尋框：打字就即時篩選 */
+$("#q").addEventListener("input", e => { st.q = e.target.value.trim(); $("#clr").hidden = !st.q; render(); });
+
+/* 複製清單：方便貼到 LINE 給朋友，也當作備份 */
+function copyList(){
+  const all = EX.filter(e => isFav(e.id));
+  const txt = "🎨 2026 台中插畫展 口袋名單\n" + all.map(e => `${isDone(e.id)?"✓":"・"} ${e.b}　${e.n}`).join("\n");
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => toast("已複製，可以貼到 LINE 了"))
+    .catch(() => { prompt("請手動複製：", txt); });
+}
+
+let tt; function toast(msg){ const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1600); }
+
+/* 啟動：網址 #list 會直接打開口袋名單 */
+const h = location.hash.slice(1);
+if(["explore","list","map"].includes(h)) st.tab = h;
+updateBadge(); render();
+</script>
+</body>
+</html>
