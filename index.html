@@ -213,8 +213,21 @@ svg.only .cell:not(.fv) text{opacity:.25}
 .badge-fav circle{fill:var(--heart);stroke:#fff;stroke-width:2}
 .badge-done circle{fill:var(--done);stroke:#fff;stroke-width:2}
 .mk text{font:800 10px var(--sans);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.stamp circle{fill:var(--teal);stroke:#fff;stroke-width:2.5}
-.stamp path{fill:#fff}
+/* 設施圖示（廁所、集章站、入口、場外設施） */
+.plaza{fill:#eef3f1}
+.wall{stroke:#c9d6d1;stroke-width:5}
+.pl .ico{transition:transform .25s cubic-bezier(.25,1.7,.5,1)}
+.pl .ico rect,.pl .ico circle.bg{stroke:#fff;stroke-width:2}
+.pl .it{font:800 9.5px var(--sans);fill:#fff;text-anchor:middle;dominant-baseline:central}
+.pl .pt{font:700 10.5px var(--sans);fill:var(--ink-2);text-anchor:middle;dominant-baseline:central;
+  stroke:#fff;stroke-width:3;paint-order:stroke;display:none}       /* 白色描邊：字壓在地圖上也看得清楚 */
+svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才顯示文字，避免擠成一團 */
+.pl.k-entry .pt,.pl.k-exit .pt{font-size:12.5px;font-weight:800;fill:var(--cobalt)}
+.pl.sel .ico{transform:scale(1.45) translateY(-5px);filter:drop-shadow(0 5px 3px rgba(0,0,0,.3))}
+.flag .pring{fill:none;stroke:var(--main);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring 1.4s ease-out infinite}
+.bubble .pico{width:40px;height:40px;flex:none}
+.bubble .bd{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
+.bubble .ba.two{grid-template-columns:1fr 1fr}
 
 /* 點選攤位：格子「彈起來」＋陰影＋輕輕浮動，像遊戲裡選到物件 */
 .pop{transform-box:fill-box;transform-origin:50% 100%;animation:popup .42s cubic-bezier(.25,1.7,.5,1) forwards}
@@ -364,7 +377,18 @@ const BY_ID = Object.fromEntries(EX.map(e => [e.id, e]));
 const BY_BOOTH = Object.fromEntries(EX.map(e => [e.b, e]));
 const MAPD = window.MAP || null;
 const CELLS = MAPD ? MAPD.cells : {};                       // 攤位號 → [x, y, 寬, 高, (直排)]
-const cen = code => { const r = CELLS[code]; return r ? [r[0] + r[2]/2, r[1] + r[3]/2] : null; };
+/* 「地點」：舞台、聖誕樹、集章站、廁所、入口、場外設施…，代號是 P1、P2…，跟攤位一樣可以點、可以前往 */
+const PLACES = MAPD ? Object.fromEntries(MAPD.places.map(p => [p.id, p])) : {};
+const isP = c => !!(c && PLACES[c]);
+function rectOf(code){                                       // 攤位或地點的範圍
+  if(CELLS[code]) return CELLS[code];
+  const p = PLACES[code]; if(!p) return null;
+  return p.r || [p.p[0] - 14, p.p[1] - 14, 28, 28];
+}
+const cen = code => { const r = rectOf(code); return r ? [r[0] + r[2]/2, r[1] + r[3]/2] : null; };
+const exists = code => !!rectOf(code);
+const labelOf = code => isP(code) ? PLACES[code].t : (BY_BOOTH[code] ? BY_BOOTH[code].n : "");
+const titleOf = code => isP(code) ? `<b>${esc(PLACES[code].t)}</b>` : `<b>${code}</b> ${esc(labelOf(code))}`;
 
 /* ============================================================
    收藏與「逛過」（存在這支手機的瀏覽器裡）
@@ -382,8 +406,8 @@ function updateBadge(){ const n = Object.keys(pocket).length; const b = $("#badg
 
 /* 我在哪、要去哪（存攤位號；沒設定位置就從一般票入口出發） */
 const NAV = { pos: localStorage.getItem("itc26-pos") || "", tgt: localStorage.getItem("itc26-tgt") || "" };
-if(NAV.pos && !CELLS[NAV.pos]) NAV.pos = "";
-if(NAV.tgt && !CELLS[NAV.tgt]) NAV.tgt = "";
+if(NAV.pos && !exists(NAV.pos)) NAV.pos = "";
+if(NAV.tgt && !exists(NAV.tgt)) NAV.tgt = "";
 function saveNav(){ try{ localStorage.setItem("itc26-pos", NAV.pos); localStorage.setItem("itc26-tgt", NAV.tgt); }catch(e){} }
 
 /* ============================================================
@@ -405,8 +429,12 @@ function buildGrid(){
     }
     return c;
   };
+  const wy = MAPD.wallY, gaps = MAPD.gaps;
   for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){
-    if(inside(c*cs + cs/2, y0 + r*cs + cs/2)) block[r*cols + c] = 0;
+    const x = c*cs + cs/2, y = y0 + r*cs + cs/2;
+    if(inside(x, y) || y > wy) block[r*cols + c] = 0;          // 展館裡面＋下方場外廣場都能走
+    // 下方那道牆：只有「一般票入口」「出口」兩個開口可以穿過
+    if(Math.abs(y - wy) <= 6 && !gaps.some(([a, b]) => x > a + 4 && x < b - 4)) block[r*cols + c] = 1;
   }
   const wall = (x, y, w, h, pad = 1) => {
     const c0 = Math.max(0, Math.floor((x - pad) / cs)), c1 = Math.min(cols - 1, Math.floor((x + w + pad) / cs));
@@ -485,7 +513,7 @@ const posPoint = () => NAV.pos ? cen(NAV.pos) : MAPD.start;
 let ROUTE = null;   // {pts:[[x,y]...], len}
 function computeRoute(){
   ROUTE = null;
-  if(!MAPD || !NAV.tgt || !CELLS[NAV.tgt]) return;
+  if(!MAPD || !NAV.tgt || !exists(NAV.tgt)) return;
   buildGrid();
   const s = doorOf(posPoint()), t = doorOf(cen(NAV.tgt));
   const raw = astar(s, t);
@@ -647,16 +675,31 @@ function baseSVG(){
             : `<text x="${cx}" y="${cy}">${l.t}</text>`) + `</g>`;
   }
   s += M.pillars.map(([x, y, w, h]) => `<rect class="pillar" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`).join("");
-  // 入口
-  for(const d of M.doors){
-    const [x, y] = d.p;
-    s += `<g class="door"><path d="M${x-9} ${y-6}h18l-9 -12z"/><text x="${x}" y="${y+16}">${d.t}</text></g>`;
-  }
-  // 場外設施
-  s += M.outside.map(o => `<g class="outer"><text x="${o.p[0]}" y="${o.p[1]}">${o.t}</text></g>`).join("");
-  s += M.wc.map(w => `<g class="outer"><text x="${w.p[0]}" y="${w.p[1]}">🚻 ${w.t}</text></g>`).join("");
+  // 場外廣場（下方牆外）淡淡的底色
+  s += `<rect class="plaza" x="0" y="${M.wallY}" width="${M.w}" height="${M.y0 + M.h - M.wallY}"/>`;
+  // 下方牆面＋兩個開口
+  let gx = 0;
+  for(const [a, b] of M.gaps){ s += `<line class="wall" x1="${gx}" y1="${M.wallY}" x2="${a}" y2="${M.wallY}"/>`; gx = b; }
+  s += `<line class="wall" x1="${gx}" y1="${M.wallY}" x2="${M.w}" y2="${M.wallY}"/>`;
+  // 集章站、廁所、入口、場外設施：固定大小的圖示
+  for(const p of M.places) if(p.p) s += mk(p.p, `<g class="ico">${ICON[p.k] || ""}</g><text class="pt" y="${p.k === "entry" || p.k === "exit" ? 30 : 24}">${p.k === "exit" ? "出口" : p.t}</text>`, `pl k-${p.k}" data-p="${p.id}`);
   return BASE_SVG = s;
 }
+/* 設施圖示（以圖示中心為 0,0 的小圖，用 --k 固定螢幕大小） */
+const PERSON = (dx = 0) => `<circle cx="${dx}" cy="-5.5" r="2.5"/><path d="M${dx-3.4} -2h6.8v6.5h-1.7v5.5h-3.4v-5.5h-1.7z"/>`;
+const ICON = {
+  stamp: `<circle r="11" class="bg" fill="var(--teal)"/><path fill="#fff" d="M-4 -6h8v4l3 3v3h-14v-3l3 -3z"/>`,
+  wc: `<rect x="-12" y="-12" width="24" height="24" rx="5" fill="#8dbf3f"/><g fill="#fff">${PERSON(-5)}<circle cx="5" cy="-5.5" r="2.5"/><path d="M5 -2.5l4.6 7h-2.3v5.5h-4.6v-5.5h-2.3z"/></g>`,
+  wca: `<rect x="-12" y="-12" width="24" height="24" rx="5" fill="#8dbf3f"/><circle cx="-1" cy="-7" r="2.3" fill="#fff"/><path d="M-2 -3.5v6h6l2.5 5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="-1.5" cy="4" r="5" stroke="#fff" stroke-width="1.8" fill="none"/>`,
+  male: `<rect x="-12" y="-12" width="24" height="24" rx="5" fill="#5b8fc7"/><g fill="#fff">${PERSON()}</g>`,
+  female: `<rect x="-12" y="-12" width="24" height="24" rx="5" fill="#e79aa5"/><g fill="#fff"><circle cx="0" cy="-5.5" r="2.5"/><path d="M0 -2.5l4.8 7.5h-2.4v5h-4.8v-5h-2.4z"/></g>`,
+  med: `<rect x="-12" y="-12" width="24" height="24" rx="5" fill="#c8352b"/><path fill="#fff" d="M-2.6 -8h5.2v5.4h5.4v5.2h-5.4v5.4h-5.2v-5.4h-5.4v-5.2h5.4z"/>`,
+  entry: `<path fill="var(--cobalt)" d="M0 -14l12 12h-7v12h-10v-12h-7z"/>`,
+  exit: `<path fill="var(--cobalt)" d="M0 14l12 -12h-7v-12h-10v12h-7z"/>`,
+  ticket: `<rect x="-17" y="-11" width="34" height="22" rx="5" fill="var(--cobalt)"/><text class="it">售票</text>`,
+  desk: `<rect x="-17" y="-11" width="34" height="22" rx="5" fill="var(--cobalt)"/><text class="it">服務</text>`,
+  card: `<rect x="-17" y="-11" width="34" height="22" rx="5" fill="var(--cobalt)"/><text class="it">卡</text>`,
+};
 const mk = (p, inner, cls) => `<g class="mk ${cls}" style="--x:${p[0].toFixed(1)}px;--y:${p[1].toFixed(1)}px">${inner}</g>`;
 /* 疊在地圖上的東西：收藏愛心、集章站、路線、角色、旗子、被點起來的攤位 */
 function overlaySVG(){
@@ -667,12 +710,10 @@ function overlaySVG(){
     s += isDone(e.id) ? mk([x + w - 4, y + 4], `<circle r="7.5"/><text>✓</text>`, "badge-done")
                       : mk([x + w - 4, y + 4], `<circle r="7.5"/><text>♥</text>`, "badge-fav");
   }
-  s += MAPD.stamps.map(p => mk(p, `<circle r="11"/><path d="M-4 -6h8v4l3 3v3h-14v-3l3 -3z"/>`, "stamp")).join("");
   if(ROUTE){
     const pts = ROUTE.pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
     s += `<polyline class="navpath-bg" points="${pts}"/><polyline class="navpath" points="${pts}"/>`;
-    const t = cen(NAV.tgt), [, ty, , th] = CELLS[NAV.tgt];
-    s += mk([t[0], ty + th/2], `<circle class="ring" r="18"/><line class="pole" x1="0" y1="0" x2="0" y2="-34"/><path class="cloth" d="M0 -34h20l-6 7 6 7h-20z"/>`, "flag");
+    s += mk(cen(NAV.tgt), `<circle class="ring" r="18"/><line class="pole" x1="0" y1="0" x2="0" y2="-34"/><path class="cloth" d="M0 -34h20l-6 7 6 7h-20z"/>`, "flag");
   }
   // 角色：在「我在這」的攤位門口；有目的地時，頭上的小箭頭指向下一段路
   const pp = ROUTE ? ROUTE.pts[0] : (NAV.pos ? ptDoor(NAV.pos) : null);
@@ -683,6 +724,13 @@ function overlaySVG(){
       `<g class="bob"><circle class="body" cx="0" cy="-14" r="13"/><circle class="eye" cx="-4.5" cy="-16" r="3.6"/><circle class="eye" cx="4.5" cy="-16" r="3.6"/>` +
       `<circle class="pupil" cx="-4" cy="-15.5" r="1.8"/><circle class="pupil" cx="5" cy="-15.5" r="1.8"/><path d="M-3 -9q3 2.5 6 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`, "char");
   }
+  if(isP(SEL) && PLACES[SEL].r){   // 被點起來的地標區塊（舞台、聖誕樹…）
+    const p = PLACES[SEL], [x, y, w, h] = p.r, f = v => +v.toFixed(1), soft = p.k === "soft";
+    s += `<ellipse class="popshadow" cx="${f(x+w/2)}" cy="${f(y+h-1)}" rx="${f(w*.55)}" ry="${f(Math.min(h*.22, 14))}"/>` +
+      `<g class="pop"><g class="float"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${soft ? "#e3efcf" : "var(--teal)"}"/>` +
+      `<text x="${f(x+w/2)}" y="${f(y+h/2)}" fill="${soft ? "#4c7426" : "#fff"}" style="font-size:12px;font-weight:800"${h > w*1.4 ? ` transform="rotate(90 ${f(x+w/2)} ${f(y+h/2)})"` : ""}>${esc(p.t)}</text></g></g>`;
+  }
+  if(isP(SEL) && PLACES[SEL].p) s += mk(PLACES[SEL].p, `<circle class="pring" r="16"/>`, "flag");
   if(SEL && CELLS[SEL]){
     const [x, y, w, h] = CELLS[SEL], [bg, fg] = colorOf(SEL), e = BY_BOOTH[SEL], f = v => +v.toFixed(1);
     const nm = e ? shortName(e.n, (w - 6) / 8.6) : "";
@@ -727,18 +775,19 @@ function renderMap(){
 }
 function repaintOverlay(){ const o = $("#Lover"); if(o){ o.innerHTML = overlaySVG(); markSel(); } }
 function markSel(){
-  document.querySelectorAll(".cell.sel").forEach(c => c.classList.remove("sel"));
+  document.querySelectorAll(".cell.sel,.pl.sel").forEach(c => c.classList.remove("sel"));
   document.querySelectorAll(".cell.fv").forEach(c => c.classList.remove("fv"));
   for(const e of EX) if(isFav(e.id)){ const c = document.querySelector(`.cell[data-c="${e.b}"]`); if(c) c.classList.add("fv"); }
-  if(SEL){ const c = document.querySelector(`.cell[data-c="${SEL}"]`); if(c) c.classList.add("sel"); }
+  if(SEL){ const c = document.querySelector(`.cell[data-c="${SEL}"],.pl[data-p="${SEL}"]`); if(c) c.classList.add("sel"); }
 }
 
 const box = () => $("#mapbox");
-const fitScale = () => { const b = box(); return Math.min(b.clientWidth / MAPD.w, (b.clientHeight - 20) / MAPD.h); };
+const HUDH = 120;   // 下方導航面板大約的高度：地圖要排在它上面，不要被蓋住
+const fitScale = () => { const b = box(); return Math.min(b.clientWidth / MAPD.w, (b.clientHeight - HUDH) / MAPD.h); };
 function clampView(){
-  const b = box(), w = MAPD.w * mp.s, h = MAPD.h * mp.s, bw = b.clientWidth, bh = b.clientHeight;
+  const b = box(), w = MAPD.w * mp.s, h = MAPD.h * mp.s, bw = b.clientWidth, bh = b.clientHeight - HUDH;
   mp.tx = w <= bw ? (bw - w) / 2 : Math.min(40, Math.max(bw - w - 40, mp.tx));
-  mp.ty = h <= bh ? (bh - h) / 2 : Math.min(40, Math.max(bh - h - 140, mp.ty));   // 下方多留空間給導航面板
+  mp.ty = h <= bh ? (bh - h) / 2 : Math.min(40, Math.max(bh - h - 20, mp.ty));
 }
 function applyView(){
   $("#mapin").style.transform = `translate(${mp.tx}px,${mp.ty}px) scale(${mp.s})`;
@@ -759,17 +808,17 @@ function zoomAt(f, px, py){
 function centerOn(x, y, s){
   const b = box();
   mp.s = Math.max(fitScale(), Math.min(MAXS, s));
-  mp.tx = b.clientWidth / 2 - x * mp.s; mp.ty = (b.clientHeight - 110) / 2 - (y - MAPD.y0) * mp.s;
+  mp.tx = b.clientWidth / 2 - x * mp.s; mp.ty = (b.clientHeight - HUDH) / 2 - (y - MAPD.y0) * mp.s;
   clampView(); applyView();
 }
 function fitPts(pts, pad = 90, maxS = 1.1){
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), b = box();
   const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
-  const s = Math.min(b.clientWidth / (x1 - x0), (b.clientHeight - 120) / (y1 - y0));
+  const s = Math.min(b.clientWidth / (x1 - x0), (b.clientHeight - HUDH) / (y1 - y0));
   centerOn((x0 + x1) / 2, (y0 + y1) / 2, Math.min(s, maxS));
 }
 function fitInitial(){
-  if(mp.focus && CELLS[mp.focus]){ const c = cen(mp.focus); centerOn(c[0], c[1], 1.25); mp.focus = ""; return; }
+  if(mp.focus && exists(mp.focus)){ const c = cen(mp.focus); centerOn(c[0], c[1], 1.25); mp.focus = ""; return; }
   if(ROUTE){ fitPts(ROUTE.pts); return; }
   const favs = EX.filter(e => isFav(e.id) && CELLS[e.b]).map(e => cen(e.b));
   if(NAV.pos) favs.push(cen(NAV.pos));
@@ -813,16 +862,24 @@ function bindMap(){
   b.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch = null; multi = true; });
   b.addEventListener("wheel", e => { e.preventDefault(); const p = rel(e); zoomAt(e.deltaY < 0 ? 1.2 : 1/1.2, p[0], p[1]); }, {passive:false});
 }
-/* 輕點：點到哪一格就把它點起來 */
+/* 輕點：先看有沒有點到圖示（廁所、集章站…），再看攤位格子，最後看地標區塊 */
 function tapAt(px, py){
   const [x, y] = toMap(px, py);
-  let hit = "";
-  for(const code in CELLS){ const [cx, cy, w, h] = CELLS[code]; if(x >= cx && x <= cx + w && y >= cy && y <= cy + h){ hit = code; break; } }
-  if(hit && BY_BOOTH[hit]){ select(hit); return; }
-  if(hit){ toast(`${hit}：官網目前沒有這攤的資料`); select(""); return; }
-  const lm = MAPD.lm.concat(MAPD.soft).find(l => x >= l.r[0] && x <= l.r[0] + l.r[2] && y >= l.r[1] && y <= l.r[1] + l.r[3]);
-  if(lm) toast(lm.t);
-  select("");
+  let best = "", bd = 26;                                   // 圖示：手指 26px 內都算點到
+  for(const p of MAPD.places){
+    if(!p.p) continue;
+    const [sx, sy] = toScreen(p.p[0], p.p[1]), d = Math.hypot(sx - px, sy - py);
+    if(d < bd){ bd = d; best = p.id; }
+  }
+  if(best){ select(best); return; }
+  const inR = r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
+  for(const code in CELLS) if(inR(CELLS[code])){
+    if(BY_BOOTH[code]) select(code);
+    else { toast(`${code}：官網目前沒有這攤的資料`); select(""); }
+    return;
+  }
+  const lm = MAPD.places.find(p => p.r && inR(p.r));
+  select(lm ? lm.id : "");
 }
 function select(code){
   if(SEL === code) return;
@@ -835,6 +892,14 @@ function select(code){
 /* 點起來的攤位上方的小對話框 */
 function renderBubble(){
   const bb = $("#bubble"); if(!bb) return;
+  if(isP(SEL)){   // 地點的對話框：名稱、說明、前往、我在這
+    const p = PLACES[SEL], here = NAV.pos === SEL;
+    bb.innerHTML = `<div class="bt"><svg class="pico" viewBox="-18 -18 36 36">${ICON[p.k] || `<rect x="-14" y="-14" width="28" height="28" rx="6" fill="${p.k === "soft" ? "#e3efcf" : "var(--teal)"}"/>`}</svg>
+        <div style="min-width:0;flex:1"><div class="bn">${esc(p.t)}</div><div class="bm bd">${esc(p.d || "")}</div></div></div>
+      <div class="ba two"><button class="b-go" data-go="${SEL}">${NAV.tgt === SEL ? "導航中" : "前往"}</button>
+        <button class="b-here${here?" on":""}" data-here="${SEL}">${here?"我在這 ✓":"我在這"}</button></div>`;
+    bb.hidden = false; placeBubble(); return;
+  }
   const e = SEL && BY_BOOTH[SEL];
   if(!e){ bb.hidden = true; return; }
   const fav = isFav(e.id), here = NAV.pos === e.b;
@@ -848,8 +913,8 @@ function renderBubble(){
   placeBubble();
 }
 function placeBubble(){
-  const bb = $("#bubble"); if(!bb || bb.hidden || !SEL) return;
-  const [x, y, w, h] = CELLS[SEL], b = box();
+  const bb = $("#bubble"); if(!bb || bb.hidden || !SEL || !exists(SEL)) return;
+  const [x, y, w, h] = rectOf(SEL), b = box();
   let [sx, sy] = toScreen(x + w/2, y - h * .5);
   const bw = Math.min(250, b.clientWidth - 16);
   const left = Math.max(8 + bw/2, Math.min(b.clientWidth - 8 - bw/2, sx));
@@ -867,12 +932,12 @@ const COMP = { on:false, offset:null, heading:null, listening:false };
 function renderHUD(){
   const h = $("#hud"); if(!h) return;
   if(NAV.tgt && ROUTE){
-    const e = BY_BOOTH[NAV.tgt], a = nextAngle();
+    const a = nextAngle();
     const live = COMP.on && COMP.offset != null && COMP.heading != null;
     h.innerHTML = `<button class="compass${live?" live":""}" id="compassBtn" aria-label="指南針">
         <svg viewBox="-24 -24 48 48" id="needle" style="transform:rotate(${arrowRot().toFixed(0)}deg)"><path d="M0 -20l9 22l-9 -6l-9 6z" fill="${live?"#fff":"var(--main)"}"/></svg>
         <span class="lbl">${live ? "實際方向" : COMP.on ? "校準中" : "地圖方向"}</span></button>
-      <div class="txt"><div class="t1">前往 <b>${NAV.tgt}</b> ${esc(e ? e.n : "")}</div>
+      <div class="txt"><div class="t1">前往 ${titleOf(NAV.tgt)}</div>
         <div>約 <b>${meters(ROUTE.len)}</b> 公尺・${live ? "跟著箭頭走" : `先往地圖<b>${dirWord(a)}</b>走`}</div>
         <div class="row"><button class="pri" id="arrive">我到了</button><button id="compassToggle">${COMP.on ? "關閉指南針" : "🧭 指南針"}</button></div></div>
       <button class="x" id="navClose" aria-label="取消導航">×</button>`;
@@ -880,10 +945,14 @@ function renderHUD(){
   }
   // 沒有目的地：推薦離角色最近、還沒逛的收藏
   const near = EX.filter(e => isFav(e.id) && !isDone(e.id) && CELLS[e.b]).sort((a, b) => straight(a.b) - straight(b.b)).slice(0, 3);
-  const where = NAV.pos ? `小角色在 <b>${NAV.pos}</b>` : `從 <b>一般票入口</b> 出發`;
+  const where = NAV.pos ? `小角色在 ${isP(NAV.pos) ? `<b>${esc(PLACES[NAV.pos].t)}</b>` : `<b>${NAV.pos}</b>`}` : `從 <b>一般票入口</b> 出發`;
+  // 快速前往：最近的廁所、集章站（直線距離最近的那一個）
+  const nearest = kinds => MAPD.places.filter(p => kinds.includes(p.k)).sort((a, b) => straight(a.id) - straight(b.id))[0];
+  const wc = nearest(["wc","wca","male","female"]), st_ = nearest(["stamp"]);
+  const quick = `<button data-go="${wc.id}">🚻 最近廁所</button><button data-go="${st_.id}">集章站</button>`;
   h.innerHTML = `<div class="txt"><div>${where}${near.length ? "・下一站去哪？" : ""}</div>
-    ${near.length ? `<div class="row">${near.map(e => `<button data-go="${e.b}">${e.b} ${esc(shortName(e.n, 5))}・${meters(straight(e.b))}m</button>`).join("")}</div>`
-                  : `<div>${EX.some(e => isFav(e.id)) ? "🎉 收藏都逛完了！點任一攤可以繼續逛" : "點任一攤，按「前往」開始導航"}</div>`}</div>`;
+    <div class="row">${near.map(e => `<button data-go="${e.b}">${e.b} ${esc(shortName(e.n, 5))}・${meters(straight(e.b))}m</button>`).join("")}${quick}</div>
+    ${near.length ? "" : `<div style="margin-top:4px">${EX.some(e => isFav(e.id)) ? "🎉 收藏都逛完了！點任一攤可以繼續逛" : "點任一攤或設施，按「前往」開始導航"}</div>`}</div>`;
 }
 /* 箭頭角度：有校準過的指南針＝實際方向；沒有＝地圖上的方向（地圖上方＝聖誕樹、舞台那側） */
 function arrowRot(){
@@ -953,10 +1022,10 @@ function setPos(code){
   if(st.tab === "map"){ repaintOverlay(); renderHUD(); renderBubble(); }
 }
 function arrive(){
-  const code = NAV.tgt, e = BY_BOOTH[code];
+  const code = NAV.tgt, e = BY_BOOTH[code], name = isP(code) ? PLACES[code].t : code;
   NAV.pos = code; NAV.tgt = ""; saveNav(); ROUTE = null;
   if(e && isFav(e.id) && !isDone(e.id)){ pocket[e.id].v = 1; save(); toast(`✓ 抵達 ${code}，已標記逛過`); }
-  else toast(`抵達 ${code}`);
+  else toast(`抵達 ${name}`);
   SEL = ""; repaintOverlay(); renderBubble(); renderHUD();
 }
 
@@ -1045,11 +1114,11 @@ document.addEventListener("click", ev => {
     leaveSheetThen(() => {
       SEL = ""; setTarget(code);
       if(st.tab !== "map"){ mp.needFit = true; goTab("map"); }
-      toast(`開始導航到 ${code}`);
+      toast(`開始導航到 ${isP(code) ? PLACES[code].t : code}`);
     });
     return;
   }
-  if(t.dataset.here){ setPos(NAV.pos === t.dataset.here ? "" : t.dataset.here); toast(NAV.pos ? `小角色移到 ${NAV.pos}` : "改回從入口出發"); return; }
+  if(t.dataset.here){ setPos(NAV.pos === t.dataset.here ? "" : t.dataset.here); toast(NAV.pos ? `小角色移到 ${isP(NAV.pos) ? PLACES[NAV.pos].t : NAV.pos}` : "改回從入口出發"); return; }
   if(t.dataset.goto){   // 地圖 ›：切到攤位圖，把那一攤點起來
     const code = t.dataset.goto;
     leaveSheetThen(() => { SEL = code; mp.focus = code; mp.needFit = true; goTab("map"); renderBubble(); });
