@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>台中插畫展 口袋名單｜2026 非官方逛展小幫手</title>
-<meta name="description" content="2026 台中國際插畫博覽會（12/24–12/27 臺中國際會展中心）非官方逛展小幫手：454 攤搜尋、篩選、收藏口袋名單、逛過打勾。">
+<meta name="description" content="2026 台中國際插畫博覽會（12/24–12/27 臺中國際會展中心）非官方逛展小幫手：455 攤搜尋、收藏口袋名單、互動攤位圖、走道導航與指南針。">
 <meta name="theme-color" content="#e8ebe8">
-<!-- 先不讓 Google 收錄：地圖完成、正式公開分享時再刪掉這行 -->
+<!-- 先不讓 Google 收錄：正式公開分享時再刪掉這行 -->
 <meta name="robots" content="noindex,nofollow">
 <style>
 /* ============================================================
@@ -22,15 +22,16 @@
   --ink-2:#565e59;      /* 次要文字 */
   --ink-3:#858c87;      /* 提示文字 */
   --line:#d5dbd6;       /* 分隔線、按鈕外框 */
-  --main:#c8511f;       /* 主色：陶土橘（攤位號、位置卡、區域標籤） */
+  --main:#c8511f;       /* 主色：陶土橘（攤位號、位置卡、導航路線） */
   --main-ink:#a8410f;   /* 主色的深一階：小字用，讀起來比較清楚 */
   --main-soft:#fde8d8;  /* 主色的淺底 */
   --heart:#e0457b;      /* 愛心：莓果粉 */
   --heart-soft:#fde3ec;
-  --mustard:#f2b33d;    /* 點綴：芥末黃（頂部斜紋） */
+  --mustard:#f2b33d;    /* 點綴：芥末黃（頂部斜紋、目的地旗子） */
   --cobalt:#0047c2;     /* 官網鈷藍：只用在斜紋，當作跟官網的連結 */
   --done:#5a8a3c;       /* 已逛過：橄欖綠 */
   --done-soft:#e8f1df;
+  --teal:#5fc3c5;       /* 地圖上的地標（舞台、服務台…）：沿用官方地圖的青綠，現場比較好對照 */
   --radius:16px;        /* 卡片圓角 */
   --nav-h:62px;         /* 底部選單高度 */
   --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -51,7 +52,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(232,235,232,.92); /* = �
 .head{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;padding-top:10px}
 /* clamp(最小, 理想, 最大)：螢幕窄時字自動縮小，最小 17px、最大 20px；nowrap＝標題不准斷行 */
 .head h1{margin:0;font-size:clamp(17px,5.4vw,20px);font-weight:800;letter-spacing:.04em;white-space:nowrap}
-.head small{color:var(--ink-3);font-size:12px;letter-spacing:.08em;white-space:nowrap} /* 放不下就整句換到下一行，不會被擠成直的 */
+.head small{color:var(--ink-3);font-size:12px;letter-spacing:.08em;white-space:nowrap}
 .search{position:relative;margin:10px 0 12px}
 .search input{width:100%;font:inherit;font-size:16px; /* 16px 以上 iPhone 才不會自動放大 */
   padding:10px 38px 10px 40px;border:1.5px solid var(--line);border-radius:999px;background:#fff;outline:none}
@@ -72,37 +73,42 @@ main{padding:12px 0 calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
 
 /* ---------- 展商卡片 ---------- */
 .list{display:grid;gap:8px}
-.card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:10px 10px 10px 10px;
-  box-shadow:0 1px 0 var(--line);content-visibility:auto;contain-intrinsic-size:0 76px} /* content-visibility：畫面外的卡片先不畫，454 張滑起來才順 */
+.card{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--radius);padding:10px;
+  box-shadow:0 1px 0 var(--line);content-visibility:auto;contain-intrinsic-size:0 76px} /* content-visibility：畫面外的卡片先不畫，455 張滑起來才順 */
 .card .logo{flex:none;width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--line)}
 .card .info{flex:1;min-width:0;text-align:left}
 .card .nm{font-weight:700;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .card .meta{font-size:12.5px;color:var(--ink-2);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .booth{font-weight:700;color:var(--main-ink);background:var(--main-soft);border-radius:6px;padding:0 6px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.dist{color:var(--ink-3)}
 .card.done{opacity:.55}
 .card.done .nm{text-decoration:line-through}
+.card.target{box-shadow:0 0 0 2.5px var(--main)}
 
 /* 愛心按鈕 */
 .heart{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
 .heart svg{width:24px;height:24px;stroke:var(--ink-3);fill:none;stroke-width:2;transition:transform .15s}
 .heart.on svg{stroke:var(--heart);fill:var(--heart)}
 .heart:active svg{transform:scale(1.25)}
+/* 「前往」按鈕 */
+.go{flex:none;padding:8px 12px;border-radius:999px;background:var(--main);color:#fff;font-weight:800;font-size:13.5px;white-space:nowrap}
+.go.on{background:var(--ink)}
 
 /* ---------- 口袋名單 ---------- */
-.sum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:var(--radius);padding:12px 14px;margin-bottom:14px}
+.sum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
 .sum b{font-size:22px}
-.sum .grow{flex:1 0 auto;white-space:nowrap} /* 統計文字不換行；空間不夠時，按鈕自己換到下一行 */
+.sum .grow{flex:1 0 auto;white-space:nowrap}
 .btn{padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px}
 .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sortbar{display:flex;gap:6px;align-items:center;margin:0 0 4px;font-size:13px;color:var(--ink-3);flex-wrap:wrap}
 .grp{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:8px}
 .grp::after{content:"";flex:1;height:1px;background:var(--line)}
-.zone{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--main);color:#fff;font-size:13px}
-.chk{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.chk{flex:none;width:40px;height:44px;display:grid;place-items:center}
 .chk span{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
 .chk.on span{background:var(--done);border-color:var(--done)}
 .empty{text-align:center;color:var(--ink-3);padding:48px 20px}
 .empty .big{font-size:40px}
-.note{font-size:12px;color:var(--ink-3);margin-top:22px;line-height:1.7}
+.note{font-size:12px;color:var(--ink-3);margin-top:16px;line-height:1.7}
 
 /* ---------- 底部選單 ---------- */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.95);
@@ -114,7 +120,7 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 .tab .badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--heart);color:#fff;font-size:11px;line-height:18px;font-weight:700}
 
 /* ---------- 詳細資料（從下方滑上來的抽屜） ---------- */
-.scrim{position:fixed;inset:0;z-index:40;background:rgba(31,36,33,.4); /* = 主文字色的 40% 透明，當遮罩 */opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(31,36,33,.4);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.show{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:88vh;overflow-y:auto;background:var(--paper);
   border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .25s ease;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
@@ -124,9 +130,11 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 .sheet .top img{width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--line)}
 .sheet h2{margin:0;font-size:19px;line-height:1.35}
 .sheet .x{margin-left:auto;align-self:flex-start;width:36px;height:36px;border-radius:50%;background:#fff;font-size:20px;color:var(--ink-2)}
-.where{background:var(--main);color:#fff;border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.where{background:var(--main);color:#fff;border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:10px}
 .where .code{font-size:26px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.where .grow{flex:1;line-height:1.35}
 .where small{display:block;opacity:.85;font-size:12.5px}
+.mapgo{background:#fff;color:var(--main-ink);border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px;white-space:nowrap}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .act{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:700}
 .act.fav.on{background:var(--heart-soft);border-color:var(--heart);color:var(--heart)}
@@ -135,9 +143,15 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
   scroll-padding-inline:16px} /* 對齊點往內縮 16px，跟左右留白一致；不然一打開就會自動偏移 16px */
 .gallery::-webkit-scrollbar{display:none}
 .gallery img{flex:none;width:72%;max-width:300px;aspect-ratio:1;
-  object-fit:contain;            /* contain＝整張作品完整放進框裡，不裁切（cover 會裁掉頭尾） */
+  object-fit:contain;            /* contain＝整張作品完整放進框裡，不裁切 */
   border-radius:12px;background:#fff;scroll-snap-align:start}
+.sheet h3{font-size:13px;color:var(--ink-3);letter-spacing:.08em;margin:16px 0 4px}
 .sheet h3 small{font-weight:400;letter-spacing:0}
+.sheet p{margin:0;white-space:pre-line;color:var(--ink-2)}
+.more-txt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.more-txt.open{display:block}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{text-decoration:none}
 /* 作品圖左右箭頭：只在「有滑鼠」的裝置出現（電腦）；手機用手指滑就好，不顯示 */
 .gal{position:relative}
 .gal .arw{display:none}
@@ -150,56 +164,144 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
   .gal .arw.r{right:4px}
   .gal .arw[hidden]{display:none}
 }
-.sheet h3{font-size:13px;color:var(--ink-3);letter-spacing:.08em;margin:16px 0 4px}
-.sheet p{margin:0;white-space:pre-line;color:var(--ink-2)}
-.more-txt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.more-txt.open{display:block}
-.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.links a{text-decoration:none}
 
-/* ---------- 口袋名單的路線編號 ---------- */
-.no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--heart);color:#fff;font-size:12px;font-weight:800}
-
-/* ---------- 攤位詳情：「地圖 ›」按鈕 ---------- */
-.where .grow{flex:1}
-.mapgo{background:#fff;color:var(--main-ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;white-space:nowrap}
-
-/* ---------- 攤位圖 ---------- */
+/* ============================================================
+   攤位圖（自己重畫的 SVG 向量地圖）
+   ============================================================ */
 .maptools{display:flex;align-items:center;gap:6px;margin-bottom:8px}
-.maptools .info{flex:1;font-size:13px;color:var(--ink-2);line-height:1.4}
-.zb{flex:none;width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid var(--line);font-size:18px;font-weight:700}
-.mapbox{position:relative;overflow:hidden;border-radius:var(--radius);background:#f5f9fb;
-  height:calc(100vh - 200px);height:calc(100dvh - 200px - env(safe-area-inset-bottom)); /* dvh＝扣掉手機網址列後的真實高度 */
-  min-height:320px;
+.maptools .grow{flex:1}
+.zb{flex:none;width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid var(--line);font-size:18px;font-weight:700;display:grid;place-items:center}
+.zb.on{background:var(--heart);border-color:var(--heart);color:#fff}
+.mapbox{position:relative;overflow:hidden;border-radius:var(--radius);background:#f4f7f5;
+  height:calc(100vh - 196px);height:calc(100dvh - 196px - env(safe-area-inset-bottom)); /* dvh＝扣掉手機網址列後的真實高度 */
+  min-height:340px;
   touch-action:none;          /* 手勢交給地圖自己處理（縮放、拖曳），不要讓整頁跟著捲 */
   cursor:grab;user-select:none;-webkit-user-select:none}
 .mapin{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.mapin img{display:block;pointer-events:none;-webkit-user-drag:none}
-.mapin svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-/* 地圖上的標記：用 --k 反向縮放，不管地圖放多大，圓點在螢幕上都一樣大 */
+.mapin svg{display:block;overflow:visible}
+
+/* 攤位格子 */
+.hall{fill:#fbfcfb;stroke:#c9d6d1;stroke-width:4}
+.cell rect{stroke:#fff;stroke-width:1.6}
+.cell.un rect{opacity:.5;stroke-dasharray:3 2}
+.cell text{font-family:var(--sans);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.cell .cd{font-size:10.5px;font-weight:800;letter-spacing:.02em}
+.cell .nm{font-size:8.4px;font-weight:600;display:none}
+/* 縮放分三段：z0 看全圖只顯示區域大字；z1 顯示攤位號；z2 再顯示品牌名 */
+svg.z0 .cell text{display:none}
+svg.z2 .cell .nm{display:inline}
+svg.z2 .cell.hn .cd{transform:translateY(-5px)}   /* 有品牌名的格子：攤位號往上挪，下面放名字 */
+svg .zl{font:900 110px var(--sans);fill:rgba(31,36,33,.10);text-anchor:middle;dominant-baseline:central;pointer-events:none;display:none}
+svg.z0 .zl{display:inline}
+/* 只看收藏：其他格子變淡 */
+svg.only .cell:not(.fv) rect{opacity:.18}
+svg.only .cell:not(.fv) text{opacity:.25}
+.cell.sel rect{opacity:.25}
+/* 地標 */
+.lm rect{fill:var(--teal)}
+.lm text,.lmo text{font:800 13px var(--sans);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.soft rect{fill:#e3efcf}
+.soft text{font:700 11px var(--sans);fill:#4c7426;text-anchor:middle;dominant-baseline:central}
+.seat circle{fill:#c4e3e4}
+.pillar{fill:#9aa19c}
+.door text{font:800 15px var(--sans);fill:var(--cobalt);text-anchor:middle}
+.door path{fill:var(--cobalt)}
+.outer text{font:700 12px var(--sans);fill:var(--ink-2);text-anchor:middle}
+
+/* 固定大小的圖示（收藏愛心、集章站、角色、旗子）：用 --k 反向縮放，地圖放多大都一樣大 */
 .mk{transform:translate(var(--x),var(--y)) scale(var(--k,1))}
-.mk .dot{fill:var(--heart);stroke:#fff;stroke-width:3}
-.mk text{fill:#fff;font:800 14px var(--sans);text-anchor:middle;dominant-baseline:central}
-.mk.done .dot{fill:var(--done)}
-.mk.done text{font-size:11px}
-.mk .ring{fill:none;stroke:var(--main);stroke-width:5;transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
-.mk .ring.r2{animation-delay:.8s}
-@keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.8);opacity:0}}
-/* 路線虛線：粗細也乘上 --k，地圖放大縮小時線在螢幕上一樣粗 */
-.route{fill:none;stroke:var(--heart);stroke-linecap:round;opacity:.75;
-  stroke-width:calc(var(--k,1) * 3px);stroke-dasharray:calc(var(--k,1) * 7px) calc(var(--k,1) * 6px)}
+.badge-fav circle{fill:var(--heart);stroke:#fff;stroke-width:2}
+.badge-done circle{fill:var(--done);stroke:#fff;stroke-width:2}
+.mk text{font:800 10px var(--sans);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.stamp circle{fill:var(--teal);stroke:#fff;stroke-width:2.5}
+.stamp path{fill:#fff}
+
+/* 點選攤位：格子「彈起來」＋陰影＋輕輕浮動，像遊戲裡選到物件 */
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:popup .42s cubic-bezier(.25,1.7,.5,1) forwards}
+.pop .float{transform-box:fill-box;transform-origin:center;animation:floaty 1.6s ease-in-out .42s infinite alternate}
+.pop rect{stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 7px 5px rgba(0,0,0,.32))}
+.pop text{font-family:var(--sans);text-anchor:middle;dominant-baseline:central}
+@keyframes popup{0%{transform:scale(1) translateY(0)}100%{transform:scale(1.32) translateY(-14%)}}
+@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-6%)}}
+.popshadow{fill:rgba(0,0,0,.18);animation:shadowin .42s ease-out forwards}
+@keyframes shadowin{from{opacity:0}to{opacity:1}}
+
+/* 導航路線：會流動的虛線（像遊戲裡的任務路徑） */
+.navpath{fill:none;stroke:var(--main);stroke-linecap:round;stroke-linejoin:round;
+  stroke-width:calc(var(--k,1) * 5px);stroke-dasharray:calc(var(--k,1) * 2px) calc(var(--k,1) * 10px);
+  animation:march 1s linear infinite}
+.navpath-bg{fill:none;stroke:rgba(200,81,31,.18);stroke-linecap:round;stroke-linejoin:round;stroke-width:calc(var(--k,1) * 12px)}
+@keyframes march{to{stroke-dashoffset:calc(var(--k,1) * -12px)}}
+/* 角色 */
+.char .bob{animation:bob .9s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+.char .body{fill:var(--main);stroke:#fff;stroke-width:3}
+.char .eye{fill:#fff}
+.char .pupil{fill:var(--ink)}
+.char .shadow{fill:rgba(0,0,0,.2)}
+.char .dir{fill:var(--main);stroke:#fff;stroke-width:2;transition:transform .25s}
+/* 目的地旗子 */
+.flag .pole{stroke:var(--ink);stroke-width:2.5}
+.flag .cloth{fill:var(--mustard);stroke:var(--ink);stroke-width:1.5;transform-box:fill-box;transform-origin:left center;animation:wave .8s ease-in-out infinite alternate}
+@keyframes wave{to{transform:scaleX(.82) skewY(4deg)}}
+.flag .ring{fill:none;stroke:var(--mustard);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* 點攤位後冒出的小對話框 */
+.bubble{position:absolute;z-index:5;width:250px;max-width:calc(100% - 16px);background:#fff;border-radius:16px;padding:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.22);transform:translate(-50%,-100%);animation:bubin .3s cubic-bezier(.25,1.6,.5,1)}
+.bubble::after{content:"";position:absolute;left:var(--tail,50%);bottom:-7px;width:14px;height:14px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.bubble.below{transform:translate(-50%,0)}
+.bubble.below::after{bottom:auto;top:-7px}
+@keyframes bubin{from{opacity:0;margin-top:10px}to{opacity:1;margin-top:0}}
+.bubble .bt{display:flex;gap:8px;align-items:center}
+.bubble img{width:40px;height:40px;border-radius:10px;object-fit:cover;background:var(--line);flex:none}
+.bubble .bn{font-weight:800;line-height:1.3;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bubble .bm{font-size:12px;color:var(--ink-2)}
+.bubble .ba{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:6px;margin-top:8px}
+.bubble .ba button{padding:7px 6px;border-radius:10px;border:1.5px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap;background:#fff}
+.bubble .ba .b-fav.on{background:var(--heart-soft);border-color:var(--heart);color:var(--heart)}
+.bubble .ba .b-go{background:var(--main);border-color:var(--main);color:#fff}
+.bubble .ba .b-here.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* 地圖下方的導航面板（HUD） */
+.hud{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;background:rgba(255,255,255,.96);border-radius:16px;
+  box-shadow:0 6px 20px rgba(0,0,0,.18);padding:10px;display:flex;gap:10px;align-items:center}
+.hud .txt{flex:1;min-width:0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.hud .txt b{color:var(--ink);font-size:14.5px}
+.hud .txt .t1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .row{display:flex;gap:6px;margin-top:6px;overflow-x:auto;scrollbar-width:none}   /* 一排、可以左右滑，不要把地圖遮住 */
+.hud .row::-webkit-scrollbar{display:none}
+.hud .row button{padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;background:#fff;white-space:nowrap}
+.hud .row .pri{background:var(--main);border-color:var(--main);color:#fff}
+.hud .x{flex:none;width:30px;height:30px;border-radius:50%;background:var(--paper);color:var(--ink-2);font-size:16px;align-self:flex-start}
+/* 指南針 */
+.compass{flex:none;width:62px;height:62px;border-radius:50%;background:var(--paper);position:relative;display:grid;place-items:center}
+.compass.live{background:var(--ink)}
+.compass svg{width:46px;height:46px;transition:transform .2s linear}
+.compass .lbl{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:800;background:#fff;border-radius:6px;padding:0 4px;white-space:nowrap;color:var(--ink-2)}
+/* 指南針校準視窗 */
+.modal{position:fixed;inset:0;z-index:70;background:rgba(31,36,33,.45);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.modal .box{background:#fff;border-radius:20px;padding:18px;max-width:360px;width:100%}
+.modal h3{margin:0 0 6px;font-size:17px}
+.modal p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2)}
+.modal .opts{display:grid;gap:8px}
+.modal .opts button{padding:11px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;text-align:left}
+.modal .cancel{margin-top:10px;width:100%;padding:9px;color:var(--ink-3)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
 
 /* 小提示（例如「已複製」） */
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
-  background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
+  background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;z-index:80;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- 沒開 JavaScript 時（或搜尋引擎）看到的說明 -->
 <noscript><div class="wrap" style="padding:20px">這是 2026 台中國際插畫博覽會的非官方逛展小幫手，需要開啟 JavaScript 才能使用。</div></noscript>
 
 <header>
@@ -225,11 +327,12 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="wrap" id="sheetIn"></div></div>
+<div class="modal" id="cal" hidden><div class="box" id="calIn"></div></div>
 <div class="toast" id="toast"></div>
 
 <!-- 展商資料（由 更新資料.py 產生） -->
 <script src="data.js"></script>
-<!-- 攤位平面圖：底圖 + 每個攤位號的中心座標 -->
+<!-- 攤位平面圖（自己重畫）：每格位置、地標、柱子、集章站 -->
 <script src="map.js"></script>
 <script>
 "use strict";
@@ -239,72 +342,175 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const IMG = "https://wbazcfeclouabkeqmfgc.supabase.co/storage/v1/render/image/public/";
-// 圖片走官方圖床的「縮圖服務」：原圖動輒 800KB，縮到需要的尺寸只要幾十 KB
-// 一定要寬高都給：只給寬度的話，它會保留原高度、把圖裁成一條細長條
-//   cover   ＝ 置中裁成正方形（Logo 用）
-//   contain ＝ 整張縮進正方形、不裁切（作品圖用）
+// 圖片走官方圖床的「縮圖服務」；一定要寬高都給，只給寬度會被裁成細長條
+//   cover＝置中裁成正方形（Logo 用）  contain＝整張縮進正方形（作品圖用）
 const img = (p, w, mode = "cover") => p ? `${IMG}${p}?width=${w}&height=${w}&resize=${mode}&quality=70` : "";
-
-/* 國籍代碼 → 中文（不用國旗 emoji：Windows 電腦顯示不出來，只會變成 TW 兩個字） */
 const COUNTRY = {TW:"台灣",KR:"韓國",HK:"香港",JP:"日本",TH:"泰國",MO:"澳門",MY:"馬來西亞",
   CN:"中國",SG:"新加坡",PH:"菲律賓",FR:"法國",AR:"阿根廷",PS:"巴勒斯坦"};
 const flag = c => COUNTRY[c] || c;
-/* 展商介紹裡有人打了 **粗體** 記號，顯示前清掉 */
-const clean = s => String(s || "").replace(/\*\*/g, "");
-
-/* 攤位號拆解：A-1315 → A 區；order 只用來讓「探索」列表照編號排整齊
-   （實際位置看攤位圖，編號跟「第幾排」沒有直接對應） */
-function parseBooth(b){
-  const m = /^([A-Z])-(\d+)$/.exec(b || "");
-  if(!m) return {zone:"?", row:0, seat:0, order:"Z"};
-  const n = +m[2], row = Math.floor(n/100), seat = n % 100;
-  return {zone:m[1], row, seat, order:`${m[1]}${String(row).padStart(3,"0")}${String(seat).padStart(3,"0")}`};
-}
+const clean = s => String(s || "").replace(/\*\*/g, "");      // 去掉展商介紹裡的 **粗體** 記號
+let tt; function toast(msg){ const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1800); }
 
 /* ============================================================
-   資料準備
+   資料
    ============================================================ */
+function parseBooth(b){
+  const m = /^([A-Z])-(\d+)$/.exec(b || "");
+  return m ? {zone:m[1], order:`${m[1]}${m[2].padStart(5,"0")}`} : {zone:"?", order:"Z"};
+}
 const EX = (window.EXHIBITORS || []).map(e => ({...e, ...parseBooth(e.b)}));
 EX.sort((a,b) => a.order.localeCompare(b.order));
 const BY_ID = Object.fromEntries(EX.map(e => [e.id, e]));
 const BY_BOOTH = Object.fromEntries(EX.map(e => [e.b, e]));
-const MAPD = window.MAP || null;          // 攤位圖資料（map.js）
-const PT = MAPD ? MAPD.pts : {};          // 攤位號 → 地圖上的 [x, y]
+const MAPD = window.MAP || null;
+const CELLS = MAPD ? MAPD.cells : {};                       // 攤位號 → [x, y, 寬, 高, (直排)]
+const cen = code => { const r = CELLS[code]; return r ? [r[0] + r[2]/2, r[1] + r[3]/2] : null; };
 
 /* ============================================================
-   收藏與「逛過」：存在這支手機的瀏覽器裡（localStorage）
+   收藏與「逛過」（存在這支手機的瀏覽器裡）
    ============================================================ */
 const KEY = "itc26-pocket-v1";
-let pocket = {};                       // { 展商id: {v: 是否逛過} }
+let pocket = {};                       // { 展商id: {v: 逛過了沒, t: 收藏時間} }
 try{ pocket = JSON.parse(localStorage.getItem(KEY)) || {} }catch(e){}
-for(const id in pocket) if(!BY_ID[id]) delete pocket[id];   // 資料更新後消失的展商自動清掉
+for(const id in pocket) if(!BY_ID[id]) delete pocket[id];
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(pocket)) }catch(e){} updateBadge(); };
 const isFav = id => !!pocket[id];
 const isDone = id => !!(pocket[id] && pocket[id].v);
-function toggleFav(id){ isFav(id) ? delete pocket[id] : (pocket[id] = {v:0}); save(); }
-function toggleDone(id){ if(!pocket[id]) pocket[id] = {v:0}; pocket[id].v = pocket[id].v ? 0 : 1; save(); }
+function toggleFav(id){ isFav(id) ? delete pocket[id] : (pocket[id] = {v:0, t:Date.now()}); save(); }
+function toggleDone(id){ if(!pocket[id]) pocket[id] = {v:0, t:Date.now()}; pocket[id].v = pocket[id].v ? 0 : 1; save(); }
 function updateBadge(){ const n = Object.keys(pocket).length; const b = $("#badge"); b.textContent = n; b.hidden = !n; }
 
-/* 建議路線：從「一般票入口」出發，每次走到「離現在位置最近、還沒逛的收藏」
-   （就像在地圖上一直找最近的下一站；不保證最短，但不會在展場來回折返） */
-function routeOrder(){
-  const todo = EX.filter(e => isFav(e.id) && !isDone(e.id));
-  const left = todo.filter(e => PT[e.b]), noPos = todo.filter(e => !PT[e.b]);
-  const out = []; let cur = MAPD ? MAPD.start : [0, 0];
-  while(left.length){
-    let bi = 0, bd = Infinity;
-    left.forEach((e, i) => { const p = PT[e.b], d = (p[0]-cur[0])**2 + (p[1]-cur[1])**2; if(d < bd){ bd = d; bi = i; } });
-    const e = left.splice(bi, 1)[0]; out.push(e); cur = PT[e.b];
+/* 我在哪、要去哪（存攤位號；沒設定位置就從一般票入口出發） */
+const NAV = { pos: localStorage.getItem("itc26-pos") || "", tgt: localStorage.getItem("itc26-tgt") || "" };
+if(NAV.pos && !CELLS[NAV.pos]) NAV.pos = "";
+if(NAV.tgt && !CELLS[NAV.tgt]) NAV.tgt = "";
+function saveNav(){ try{ localStorage.setItem("itc26-pos", NAV.pos); localStorage.setItem("itc26-tgt", NAV.tgt); }catch(e){} }
+
+/* ============================================================
+   走道導航：把地圖切成 8×8 的小方格，攤位、地標、柱子是牆，用 A* 找沿走道的路
+   ============================================================ */
+const G = { cs: 8 };
+function buildGrid(){
+  if(G.block) return;
+  const cs = G.cs, cols = Math.ceil(MAPD.w / cs), rows = Math.ceil(MAPD.h / cs) + 1;
+  const y0 = MAPD.y0;                 // 地圖最上緣（比 0 再往上一點）
+  Object.assign(G, {cols, rows, y0});
+  const block = new Uint8Array(cols * rows).fill(1);
+  // 展館外框裡面才能走
+  const poly = MAPD.hall, inside = (x, y) => {
+    let c = false;
+    for(let i = 0, j = poly.length - 1; i < poly.length; j = i++){
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if(((yi > y) !== (yj > y)) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){
+    if(inside(c*cs + cs/2, y0 + r*cs + cs/2)) block[r*cols + c] = 0;
   }
-  return out.concat(noPos);   // 地圖上找不到位置的放最後
+  const wall = (x, y, w, h, pad = 1) => {
+    const c0 = Math.max(0, Math.floor((x - pad) / cs)), c1 = Math.min(cols - 1, Math.floor((x + w + pad) / cs));
+    const r0 = Math.max(0, Math.floor((y - pad - y0) / cs)), r1 = Math.min(rows - 1, Math.floor((y + h + pad - y0) / cs));
+    for(let r = r0; r <= r1; r++) for(let c = c0; c <= c1; c++) block[r*cols + c] = 1;
+  };
+  for(const k in CELLS){ const [x, y, w, h] = CELLS[k]; wall(x, y, w, h); }
+  for(const l of MAPD.lm) wall(...l.r);
+  for(const l of MAPD.soft) wall(...l.r);
+  for(const p of MAPD.pillars) wall(...p);
+  G.block = block;
+}
+const nodeOf = (x, y) => Math.max(0, Math.min(G.rows - 1, Math.floor((y - G.y0) / G.cs))) * G.cols + Math.max(0, Math.min(G.cols - 1, Math.floor(x / G.cs)));
+const ptOf = n => [(n % G.cols) * G.cs + G.cs/2, G.y0 + Math.floor(n / G.cols) * G.cs + G.cs/2];
+/* 攤位的「門口」：從攤位中心往外找最近的走道格 */
+function doorOf(p){
+  const start = nodeOf(p[0], p[1]);
+  if(!G.block[start]) return start;
+  const seen = new Uint8Array(G.block.length), q = [start]; seen[start] = 1;
+  for(let i = 0; i < q.length && i < 6000; i++){
+    const n = q[i], c = n % G.cols;
+    for(const m of [n - 1, n + 1, n - G.cols, n + G.cols]){
+      if(m < 0 || m >= G.block.length || seen[m]) continue;
+      if((m === n - 1 && c === 0) || (m === n + 1 && c === G.cols - 1)) continue;
+      if(!G.block[m]) return m;
+      seen[m] = 1; q.push(m);
+    }
+  }
+  return start;
+}
+/* A* 尋路（8 方向，斜走不能切過牆角） */
+function astar(s, t){
+  const N = G.block.length, cols = G.cols;
+  const g = new Float32Array(N).fill(Infinity), came = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+  const [tx, ty] = [t % cols, Math.floor(t / cols)];
+  const hf = n => { const dx = Math.abs(n % cols - tx), dy = Math.abs(Math.floor(n / cols) - ty); return (dx + dy) + (Math.SQRT2 - 2) * Math.min(dx, dy); };
+  const heap = [[hf(s), s]]; g[s] = 0;
+  const push = it => { heap.push(it); let i = heap.length - 1; while(i){ const p = (i - 1) >> 1; if(heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if(heap.length){ heap[0] = last; let i = 0; for(;;){ const l = 2*i + 1, r = l + 1; let m = i; if(l < heap.length && heap[l][0] < heap[m][0]) m = l; if(r < heap.length && heap[r][0] < heap[m][0]) m = r; if(m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  while(heap.length){
+    const [, n] = pop();
+    if(n === t) break;
+    if(closed[n]) continue; closed[n] = 1;
+    const x = n % cols, y = Math.floor(n / cols);
+    for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){
+      if(!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy;
+      if(nx < 0 || ny < 0 || nx >= cols || ny >= G.rows) continue;
+      const m = ny * cols + nx;
+      if(G.block[m] || closed[m]) continue;
+      if(dx && dy && (G.block[y*cols + nx] || G.block[ny*cols + x])) continue;
+      const ng = g[n] + (dx && dy ? Math.SQRT2 : 1);
+      if(ng < g[m]){ g[m] = ng; came[m] = n; push([ng + hf(m), m]); }
+    }
+  }
+  if(came[t] < 0 && s !== t) return null;
+  const path = [t]; while(path[path.length - 1] !== s) path.push(came[path[path.length - 1]]);
+  return path.reverse();
+}
+/* 拉直路線：中間沒有牆擋住就直接連過去，轉角變少比較好走 */
+function clear(a, b){
+  const [ax, ay] = ptOf(a), [bx, by] = ptOf(b), d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / (G.cs / 2));
+  for(let i = 1; i < n; i++){ const t = i / n; if(G.block[nodeOf(ax + (bx - ax)*t, ay + (by - ay)*t)]) return false; }
+  return true;
+}
+function smooth(path){
+  const out = [path[0]]; let i = 0;
+  while(i < path.length - 1){
+    let j = path.length - 1;
+    while(j > i + 1 && !clear(path[i], path[j])) j--;
+    out.push(path[j]); i = j;
+  }
+  return out.map(ptOf);
+}
+const posPoint = () => NAV.pos ? cen(NAV.pos) : MAPD.start;
+let ROUTE = null;   // {pts:[[x,y]...], len}
+function computeRoute(){
+  ROUTE = null;
+  if(!MAPD || !NAV.tgt || !CELLS[NAV.tgt]) return;
+  buildGrid();
+  const s = doorOf(posPoint()), t = doorOf(cen(NAV.tgt));
+  const raw = astar(s, t);
+  const pts = raw ? smooth(raw) : [ptOf(s), ptOf(t)];
+  pts.push(cen(NAV.tgt));
+  let len = 0; for(let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]);
+  ROUTE = {pts, len};
+}
+const meters = len => Math.max(1, Math.round(len / 20));   // 一個標準攤位寬約 60 單位 ≈ 3 公尺（估算）
+const straight = code => { const a = posPoint(), b = cen(code); return b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : Infinity; };
+/* 方向：0°＝地圖上方，順時針 */
+const angleOf = (a, b) => (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI + 360) % 360;
+const DIRW = ["上方","右上","右邊","右下","下方","左下","左邊","左上"];
+const dirWord = a => DIRW[Math.round(a / 45) % 8];
+function nextAngle(){   // 從角色出發，往路線上第一個「夠遠」的轉折點的方向
+  if(!ROUTE) return null;
+  const p = ROUTE.pts[0];
+  const q = ROUTE.pts.find((pt, i) => i > 0 && Math.hypot(pt[0] - p[0], pt[1] - p[1]) > 30) || ROUTE.pts[ROUTE.pts.length - 1];
+  return angleOf(p, q);
 }
 
 /* ============================================================
    畫面狀態
    ============================================================ */
-const st = { tab:"explore", q:"", zone:"", country:"", type:"", hideDone:false };
-
-/* 搜尋比對：名稱或攤位號都可以；攤位號可打 a801、A801、A-801 */
+const st = { tab:"explore", q:"", zone:"", country:"", type:"", hideDone:false, sort: NAV.pos ? "near" : "zone", only:false };
 const norm = s => s.toLowerCase().replace(/[\s\-－]/g, "");
 function matchQ(e){
   if(!st.q) return true;
@@ -316,14 +522,12 @@ function matchQ(e){
 function renderChips(){
   const box = $("#chips");
   if(st.tab !== "explore"){ box.innerHTML = ""; return; }
-  const base = EX.filter(matchQ);
-  const cnt = f => base.filter(f).length;
-  const zones = ["A","B","C"].filter(z => EX.some(e => e.zone === z));
+  const base = EX.filter(matchQ), cnt = f => base.filter(f).length;
   const topC = ["TW","KR","HK","JP","TH"];
   const chip = (on, label, n, attr) => `<button class="chip${on?" on":""}" ${attr}>${label}${n!=null?`<span class="n">${n}</span>`:""}</button>`;
   box.innerHTML =
     chip(!st.zone, "全部區域", null, `data-zone=""`) +
-    zones.map(z => chip(st.zone===z, `${z} 區`, cnt(e=>e.zone===z), `data-zone="${z}"`)).join("") +
+    ["A","B","C"].map(z => chip(st.zone===z, `${z} 區`, cnt(e=>e.zone===z), `data-zone="${z}"`)).join("") +
     `<span class="sep"></span>` +
     topC.map(c => chip(st.country===c, COUNTRY[c], cnt(e=>e.c===c), `data-country="${c}"`)).join("") +
     chip(st.country==="other", "其他國家", cnt(e=>!topC.includes(e.c)), `data-country="other"`) +
@@ -331,112 +535,223 @@ function renderChips(){
     chip(st.type==="公司", "公司品牌", cnt(e=>e.t==="公司"), `data-type="公司"`);
 }
 
-/* ---------- 一張展商卡片 ---------- */
-function cardHTML(e, withCheck, num){
-  const fav = isFav(e.id), done = isDone(e.id);
-  return `<div class="card${withCheck&&done?" done":""}" data-open="${e.id}">
-    ${withCheck ? `<button class="chk${done?" on":""}" data-done="${e.id}" aria-label="逛過了"><span>${done?"✓":""}</span></button>` : ""}
+/* ---------- 一張展商卡片（mode：explore＝愛心；list＝打勾＋前往） ---------- */
+const HEART_SVG = `<svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`;
+function cardHTML(e, mode, extra = ""){
+  const fav = isFav(e.id), done = isDone(e.id), list = mode === "list", tg = NAV.tgt === e.b;
+  return `<div class="card${list&&done?" done":""}${list&&tg?" target":""}" data-open="${e.id}">
+    ${list ? `<button class="chk${done?" on":""}" data-done="${e.id}" aria-label="逛過了"><span>${done?"✓":""}</span></button>` : ""}
     <img class="logo" loading="lazy" alt="" src="${img(e.logo,120)}">
     <div class="info"><div class="nm">${esc(e.n)}</div>
-      <div class="meta">${num ? `<span class="no">${num}</span>` : ""}<span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}</div></div>
-    <button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋名單"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button>
+      <div class="meta"><span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}${extra}</div></div>
+    ${list && !done && CELLS[e.b]
+      ? `<button class="go${tg?" on":""}" data-go="${e.b}">${tg ? "導航中" : "前往"}</button>`
+      : `<button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋名單">${HEART_SVG}</button>`}
   </div>`;
 }
 
 /* ---------- 探索分頁 ---------- */
 function renderExplore(){
   const list = EX.filter(e =>
-    matchQ(e) &&
-    (!st.zone || e.zone === st.zone) &&
+    matchQ(e) && (!st.zone || e.zone === st.zone) &&
     (!st.country || (st.country === "other" ? !["TW","KR","HK","JP","TH"].includes(e.c) : e.c === st.country)) &&
     (!st.type || e.t === st.type));
   $("#view").innerHTML =
     `<p class="count">共 ${list.length} 攤${list.length===EX.length?"":`（全部 ${EX.length} 攤）`}・點卡片看作品，按 ♥ 加入口袋名單</p>` +
-    (list.length ? `<div class="list">${list.map(e => cardHTML(e,false)).join("")}</div>`
+    (list.length ? `<div class="list">${list.map(e => cardHTML(e,"explore")).join("")}</div>`
                  : `<div class="empty"><div class="big">🔍</div>找不到符合的攤位，換個關鍵字試試</div>`) +
     `<p class="note">資料來源：台中國際插畫博覽會官網展商名單，更新於 ${esc(window.UPDATED||"")}。本頁為非官方整理，一切以現場與官方公告為準。</p>`;
 }
 
-/* ---------- 口袋名單分頁：照「建議路線」排，編號跟地圖上的一樣 ---------- */
+/* ---------- 口袋名單：想先去哪自己選，按「前往」就開始導航 ---------- */
+function sortedTodo(){
+  const todo = EX.filter(e => isFav(e.id) && !isDone(e.id));
+  if(st.sort === "near") todo.sort((a, b) => straight(a.b) - straight(b.b));
+  else if(st.sort === "new") todo.sort((a, b) => (pocket[b.id].t || 0) - (pocket[a.id].t || 0));
+  return todo;   // zone：EX 本來就照攤位號排好
+}
 function renderList(){
   const all = EX.filter(e => isFav(e.id));
-  const doneAll = all.filter(e => isDone(e.id));
   if(!all.length){
     $("#view").innerHTML = `<div class="empty"><div class="big">💌</div>口袋名單還是空的<br>到「探索」按 ♥ 收藏想去的攤位</div>`;
     return;
   }
-  const route = routeOrder();
-  const todo = route.filter(matchQ), done = doneAll.filter(matchQ);
+  const doneAll = all.filter(e => isDone(e.id));
+  const todo = sortedTodo().filter(matchQ), done = doneAll.filter(matchQ);
+  const sb = (k, t) => `<button class="chip${st.sort===k?" on":""}" data-sort="${k}">${t}</button>`;
   let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneAll.length}</b> 攤</div>
     <button class="btn${st.hideDone?" pri":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button>
-    <button class="btn" id="copy">複製清單</button></div>`;
+    <button class="btn" id="copy">複製清單</button></div>
+    <div class="sortbar">排序 ${sb("near", NAV.pos ? "離我最近" : "離入口最近")}${sb("zone","依攤位號")}${sb("new","最新收藏")}</div>`;
   if(todo.length){
-    html += `<div class="grp">建議順序・從一般票入口出發</div>`;
-    html += todo.map(e => cardHTML(e, true, route.indexOf(e) + 1)).join("");
+    html += `<div class="grp">還沒逛・想先去哪就按「前往」</div>` +
+      todo.map(e => cardHTML(e, "list", st.sort === "near" ? `<span class="dist">直線約 ${meters(straight(e.b))} m</span>` : "")).join("");
   }
-  if(done.length && !st.hideDone){
-    html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, true)).join("");
-  }
-  if(!todo.length && (st.hideDone || !done.length)){
-    html += `<div class="empty">${route.length ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
-  }
-  html += `<p class="note">編號＝建議順序：從一般票入口出發，每次走到最近的下一攤，到「攤位圖」可以看路線。左邊方框打勾＝逛過了，會移到最下面，路線也會重新排。<br>
+  if(done.length && !st.hideDone) html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, "list")).join("");
+  if(!todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
+  html += `<p class="note">「前往」會切到攤位圖，畫出沿著走道的路線。到了按「我到了」，那攤會自動打勾，再挑下一攤。<br>
     ⚠️ 收藏只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。</p>`;
   $("#view").innerHTML = html;
 }
 
 /* ============================================================
-   攤位圖：官方平面圖當底圖，上面疊收藏標記；可兩指縮放、拖曳、點攤位
+   攤位圖：畫地圖
    ============================================================ */
-const mp = { s:0, tx:0, ty:0, focus:"", needFit:true };   // s＝縮放倍率，tx/ty＝位移，focus＝要閃爍提示的攤位號
-const MAXS = 1.3;                                          // 最多放大到原圖 1.3 倍
-const mk = (p, inner, cls) => `<g class="mk ${cls}" style="--x:${p[0]}px;--y:${p[1]}px">${inner}</g>`;
-// 編號圓點往格子右上角挪一點，放大時才不會蓋住攤位號（閃爍圈圈仍對準格子中心）
-const pin = p => [p[0] + 31, p[1] - 17];
-
-function renderMap(){
-  if(!MAPD){
-    $("#view").innerHTML = `<div class="empty"><div class="big">🗺️</div><b>攤位圖整理中</b></div>`;
-    return;
+/* 攤位顏色：台灣攤位用各區淡色，外國攤位用國籍色（參考官方圖例，現場比較好對照） */
+const ZONE_C = {A:["#dbe5f6","#2f4f8f"], B:["#fde9cc","#9a5f12"], C:["#e3efcf","#4c7426"]};
+const NAT_C = {JP:["#5a9e4b","#fff"], KR:["#6a72b0","#fff"], TH:["#e8577a","#fff"], HK:["#9fd3e8","#1f4a62"], MO:["#9fd3e8","#1f4a62"],
+  MY:["#d6a91f","#fff"], SG:["#d6a91f","#fff"]};
+const OTHER_C = ["#7a5236","#fff"];
+function colorOf(code){
+  const z = code[0], e = BY_BOOTH[code];
+  if(!e || e.c === "TW") return ZONE_C[z] || ZONE_C.A;
+  return NAT_C[e.c] || OTHER_C;
+}
+/* 品牌名太長就截斷（中文一字算 1、英文算 0.6） */
+const em = s => [...s].reduce((n, ch) => n + (/[⺀-￿]/.test(ch) ? 1 : .6), 0);
+function shortName(n, maxEm){
+  n = n.replace(/[（(].*$/, "").trim();
+  if(em(n) <= maxEm) return n;
+  let out = ""; for(const ch of n){ if(em(out + ch) > maxEm - .6) break; out += ch; }
+  return out + "…";
+}
+let BASE_SVG = "";
+function baseSVG(){
+  if(BASE_SVG) return BASE_SVG;
+  const M = MAPD, f = v => +v.toFixed(1);
+  let s = `<polygon class="hall" points="${M.hall.map(p => p.join(",")).join(" ")}"/>`;
+  // 區域大字（看全圖時才顯示）
+  s += [["A 區",380,560],["B 區",1220,560],["C 區",2280,820]].map(([t,x,y]) => `<text class="zl" x="${x}" y="${y}">${t}</text>`).join("");
+  for(const code in CELLS){
+    const [x, y, w, h, v] = CELLS[code], e = BY_BOOTH[code], [bg, fg] = colorOf(code);
+    const cx = f(x + w/2), cy = f(y + h/2);
+    const rot = v ? ` transform="rotate(-90 ${cx} ${cy})"` : "";
+    const nm = e ? shortName(e.n, ((v ? h : w) - 6) / 8.6) : "";
+    s += `<g class="cell${e ? "" : " un"}${nm ? " hn" : ""}" data-c="${code}"><rect x="${f(x+.8)}" y="${f(y+.8)}" width="${f(w-1.6)}" height="${f(h-1.6)}" rx="3" fill="${bg}"/>` +
+      `<g${rot}><text class="cd" x="${cx}" y="${cy}" fill="${fg}">${code}</text>${nm ? `<text class="nm" x="${cx}" y="${f(cy+6.5)}" fill="${fg}">${esc(nm)}</text>` : ""}</g></g>`;
   }
-  const route = routeOrder().filter(e => PT[e.b]);
-  const done = EX.filter(e => isFav(e.id) && isDone(e.id) && PT[e.b]);
-  const info = route.length ? `還沒逛 <b>${route.length}</b> 攤・數字＝建議順序`
-             : EX.some(e => isFav(e.id)) ? "🎉 收藏的都逛完了" : "按 ♥ 收藏的攤位會出現在地圖上";
-  let svg = "";
-  if(route.length) svg += `<polyline class="route" points="${[MAPD.start, ...route.map(e => pin(PT[e.b]))].map(p => p.join(",")).join(" ")}"/>`;
-  svg += done.map(e => mk(pin(PT[e.b]), `<circle class="dot" r="9"/><text>✓</text>`, "done")).join("");
-  // 倒過來畫：編號 1 最後畫，疊在最上面
-  svg += route.map((e, i) => mk(pin(PT[e.b]), `<circle class="dot" r="13"/><text>${i + 1}</text>`, "")).reverse().join("");
-  if(mp.focus && PT[mp.focus]) svg += mk(PT[mp.focus], `<circle class="ring" r="22"/><circle class="ring r2" r="22"/>`, "focus");
+  // 觀眾席（舞台前的座位點點）
+  const seat = M.soft.find(l => l.t === "觀眾席");
+  for(const l of M.soft){
+    const [x, y, w, h] = l.r;
+    if(l.t === "觀眾席"){
+      let dots = ""; for(let i = 0; i < 6; i++) for(let j = 0; j < 4; j++) dots += `<circle cx="${f(x + 8 + i*(w-16)/5)}" cy="${f(y + 8 + j*(h-16)/3)}" r="3.2"/>`;
+      s += `<g class="seat">${dots}</g>`;
+    } else s += `<g class="soft"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${f(x+w/2)}" y="${f(y+h/2)}">${l.t}</text></g>`;
+  }
+  for(const l of M.lm){
+    const [x, y, w, h] = l.r, cx = f(x + w/2), cy = f(y + h/2), vert = h > w * 1.4;
+    if(l.k === "tree") s += `<circle cx="${cx}" cy="${cy}" r="${f(Math.max(w,h)*.75)}" fill="#d6ecee"/>`;
+    s += `<g class="lm"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>` +
+      (vert ? `<text x="${cx}" y="${cy}" transform="rotate(90 ${cx} ${cy})" style="font-size:${Math.min(13, w*.62).toFixed(1)}px">${l.t}</text>`
+            : `<text x="${cx}" y="${cy}">${l.t}</text>`) + `</g>`;
+  }
+  s += M.pillars.map(([x, y, w, h]) => `<rect class="pillar" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/>`).join("");
+  // 入口
+  for(const d of M.doors){
+    const [x, y] = d.p;
+    s += `<g class="door"><path d="M${x-9} ${y-6}h18l-9 -12z"/><text x="${x}" y="${y+16}">${d.t}</text></g>`;
+  }
+  // 場外設施
+  s += M.outside.map(o => `<g class="outer"><text x="${o.p[0]}" y="${o.p[1]}">${o.t}</text></g>`).join("");
+  s += M.wc.map(w => `<g class="outer"><text x="${w.p[0]}" y="${w.p[1]}">🚻 ${w.t}</text></g>`).join("");
+  return BASE_SVG = s;
+}
+const mk = (p, inner, cls) => `<g class="mk ${cls}" style="--x:${p[0].toFixed(1)}px;--y:${p[1].toFixed(1)}px">${inner}</g>`;
+/* 疊在地圖上的東西：收藏愛心、集章站、路線、角色、旗子、被點起來的攤位 */
+function overlaySVG(){
+  let s = "";
+  for(const e of EX){
+    if(!isFav(e.id) || !CELLS[e.b]) continue;
+    const [x, y, w] = CELLS[e.b];
+    s += isDone(e.id) ? mk([x + w - 4, y + 4], `<circle r="7.5"/><text>✓</text>`, "badge-done")
+                      : mk([x + w - 4, y + 4], `<circle r="7.5"/><text>♥</text>`, "badge-fav");
+  }
+  s += MAPD.stamps.map(p => mk(p, `<circle r="11"/><path d="M-4 -6h8v4l3 3v3h-14v-3l3 -3z"/>`, "stamp")).join("");
+  if(ROUTE){
+    const pts = ROUTE.pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
+    s += `<polyline class="navpath-bg" points="${pts}"/><polyline class="navpath" points="${pts}"/>`;
+    const t = cen(NAV.tgt), [, ty, , th] = CELLS[NAV.tgt];
+    s += mk([t[0], ty + th/2], `<circle class="ring" r="18"/><line class="pole" x1="0" y1="0" x2="0" y2="-34"/><path class="cloth" d="M0 -34h20l-6 7 6 7h-20z"/>`, "flag");
+  }
+  // 角色：在「我在這」的攤位門口；有目的地時，頭上的小箭頭指向下一段路
+  const pp = ROUTE ? ROUTE.pts[0] : (NAV.pos ? ptDoor(NAV.pos) : null);
+  if(pp){
+    const a = nextAngle();
+    s += mk(pp, `<ellipse class="shadow" cx="0" cy="2" rx="11" ry="4"/>` +
+      (a != null ? `<g class="dir" style="transform:rotate(${a.toFixed(0)}deg)"><path d="M0 -40l7 10h-14z"/></g>` : "") +
+      `<g class="bob"><circle class="body" cx="0" cy="-14" r="13"/><circle class="eye" cx="-4.5" cy="-16" r="3.6"/><circle class="eye" cx="4.5" cy="-16" r="3.6"/>` +
+      `<circle class="pupil" cx="-4" cy="-15.5" r="1.8"/><circle class="pupil" cx="5" cy="-15.5" r="1.8"/><path d="M-3 -9q3 2.5 6 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`, "char");
+  }
+  if(SEL && CELLS[SEL]){
+    const [x, y, w, h] = CELLS[SEL], [bg, fg] = colorOf(SEL), e = BY_BOOTH[SEL], f = v => +v.toFixed(1);
+    const nm = e ? shortName(e.n, (w - 6) / 8.6) : "";
+    s += `<ellipse class="popshadow" cx="${f(x+w/2)}" cy="${f(y+h-1)}" rx="${f(w*.55)}" ry="${f(h*.22)}"/>` +
+      `<g class="pop"><g class="float"><rect x="${f(x+.8)}" y="${f(y+.8)}" width="${f(w-1.6)}" height="${f(h-1.6)}" rx="4" fill="${bg}"/>` +
+      `<text x="${f(x+w/2)}" y="${f(y+h/2-(nm?5:0))}" fill="${fg}" style="font-size:10.5px;font-weight:800">${SEL}</text>` +
+      (nm ? `<text x="${f(x+w/2)}" y="${f(y+h/2+6.5)}" fill="${fg}" style="font-size:8.4px;font-weight:600">${esc(nm)}</text>` : "") + `</g></g>`;
+  }
+  return s;
+}
+let DOOR_CACHE = {};
+function ptDoor(code){ if(!DOOR_CACHE[code]){ buildGrid(); DOOR_CACHE[code] = ptOf(doorOf(cen(code))); } return DOOR_CACHE[code]; }
 
-  $("#view").innerHTML = `<div class="maptools"><div class="info">${info}</div>
+/* ============================================================
+   攤位圖：畫面、縮放、手勢
+   ============================================================ */
+const mp = { s:0, tx:0, ty:0, needFit:true, focus:"" };
+const MAXS = 2.2;
+let SEL = "";    // 目前被點起來的攤位號
+function renderMap(){
+  if(!MAPD){ $("#view").innerHTML = `<div class="empty"><div class="big">🗺️</div><b>攤位圖整理中</b></div>`; return; }
+  const H = MAPD.h, Y0 = MAPD.y0;
+  $("#view").innerHTML = `<div class="maptools"><div class="grow"></div>
+      <button class="zb${st.only?" on":""}" data-only aria-label="只看收藏" title="只看收藏">♥</button>
       <button class="zb" data-zoom="1.6" aria-label="放大">＋</button>
       <button class="zb" data-zoom="0.625" aria-label="縮小">－</button>
       <button class="zb" data-zoom="fit" aria-label="看全圖">⤢</button></div>
-    <div class="mapbox" id="mapbox"><div class="mapin" id="mapin" style="width:${MAPD.w}px;height:${MAPD.h}px">
-      <img src="${MAPD.img}" width="${MAPD.w}" height="${MAPD.h}" alt="2026 台中插畫展攤位平面圖" draggable="false">
-      <svg id="mapsvg" width="${MAPD.w}" height="${MAPD.h}" viewBox="0 0 ${MAPD.w} ${MAPD.h}">${svg}</svg></div></div>
-    <p class="note">兩指縮放、拖曳移動，點攤位看介紹。虛線＝建議路線：從一般票入口出發，每次走到最近的下一攤。<br>
-      平面圖來源：大會官方 GUIDEMAP，位置以現場為準。</p>`;
+    <div class="mapbox" id="mapbox"><div class="mapin" id="mapin">
+      <svg id="mapsvg" width="${MAPD.w}" height="${H}" viewBox="0 ${Y0} ${MAPD.w} ${H}" class="${st.only?"only":""}">
+        <g id="Lbase">${baseSVG()}</g><g id="Lover">${overlaySVG()}</g></svg></div>
+      <div id="bubble" class="bubble" hidden></div>
+      <div class="hud" id="hud"></div></div>
+    <div class="legend"><span><i style="background:#dbe5f6"></i>台灣</span><span><i style="background:#5a9e4b"></i>日本</span><span><i style="background:#6a72b0"></i>韓國</span>
+      <span><i style="background:#e8577a"></i>泰國</span><span><i style="background:#9fd3e8"></i>港澳</span><span><i style="background:#d6a91f"></i>新馬</span>
+      <span><i style="background:#7a5236"></i>其他國家</span><span><i style="background:var(--teal);border-radius:50%"></i>集章站</span><span><i style="background:#9aa19c"></i>柱子</span></div>
+    <p class="note">點攤位會跳起來，按「前往」畫出沿走道的路線、「我在這」把小角色放過去。兩指縮放、拖曳移動。距離是估算。<br>
+      平面圖依大會官方 GUIDEMAP 重新繪製，位置以現場為準。</p>`;
+  markSel();
   bindMap();
-  if(mp.needFit || !mp.s){ fitInitial(route); mp.needFit = false; }
-  else { clampView(); applyView(); }
+  if(mp.needFit || !mp.s){ fitInitial(); mp.needFit = false; } else { clampView(); applyView(); }
+  renderHUD(); renderBubble();
+}
+function repaintOverlay(){ const o = $("#Lover"); if(o){ o.innerHTML = overlaySVG(); markSel(); } }
+function markSel(){
+  document.querySelectorAll(".cell.sel").forEach(c => c.classList.remove("sel"));
+  document.querySelectorAll(".cell.fv").forEach(c => c.classList.remove("fv"));
+  for(const e of EX) if(isFav(e.id)){ const c = document.querySelector(`.cell[data-c="${e.b}"]`); if(c) c.classList.add("fv"); }
+  if(SEL){ const c = document.querySelector(`.cell[data-c="${SEL}"]`); if(c) c.classList.add("sel"); }
 }
 
-/* --- 縮放與位移 --- */
 const box = () => $("#mapbox");
-const fitScale = () => { const b = box(); return Math.min(b.clientWidth / MAPD.w, b.clientHeight / MAPD.h); };
-function clampView(){   // 地圖比框小時置中；比框大時不讓它拖出邊界
+const fitScale = () => { const b = box(); return Math.min(b.clientWidth / MAPD.w, (b.clientHeight - 20) / MAPD.h); };
+function clampView(){
   const b = box(), w = MAPD.w * mp.s, h = MAPD.h * mp.s, bw = b.clientWidth, bh = b.clientHeight;
-  mp.tx = w <= bw ? (bw - w) / 2 : Math.min(0, Math.max(bw - w, mp.tx));
-  mp.ty = h <= bh ? (bh - h) / 2 : Math.min(0, Math.max(bh - h, mp.ty));
+  mp.tx = w <= bw ? (bw - w) / 2 : Math.min(40, Math.max(bw - w - 40, mp.tx));
+  mp.ty = h <= bh ? (bh - h) / 2 : Math.min(40, Math.max(bh - h - 140, mp.ty));   // 下方多留空間給導航面板
 }
 function applyView(){
   $("#mapin").style.transform = `translate(${mp.tx}px,${mp.ty}px) scale(${mp.s})`;
-  $("#mapsvg").style.setProperty("--k", (1 / mp.s).toFixed(4));   // 標記反向縮放，螢幕上大小固定
+  const svg = $("#mapsvg");
+  svg.style.setProperty("--k", (1 / mp.s).toFixed(4));
+  const z = mp.s < .33 ? "z0" : mp.s < .72 ? "z1" : "z2";
+  svg.classList.remove("z0", "z1", "z2"); svg.classList.add(z);
+  placeBubble();
 }
-function zoomAt(f, px, py){   // 以螢幕上 (px,py) 為中心縮放
+/* 地圖座標 ↔ 螢幕座標（SVG 的 y 從 y0 開始） */
+const toScreen = (x, y) => [mp.tx + x * mp.s, mp.ty + (y - MAPD.y0) * mp.s];
+const toMap = (px, py) => [(px - mp.tx) / mp.s, (py - mp.ty) / mp.s + MAPD.y0];
+function zoomAt(f, px, py){
   const ns = Math.max(fitScale(), Math.min(MAXS, mp.s * f));
   mp.tx = px - (px - mp.tx) * ns / mp.s; mp.ty = py - (py - mp.ty) * ns / mp.s; mp.s = ns;
   clampView(); applyView();
@@ -444,29 +759,32 @@ function zoomAt(f, px, py){   // 以螢幕上 (px,py) 為中心縮放
 function centerOn(x, y, s){
   const b = box();
   mp.s = Math.max(fitScale(), Math.min(MAXS, s));
-  mp.tx = b.clientWidth / 2 - x * mp.s; mp.ty = b.clientHeight / 2 - y * mp.s;
+  mp.tx = b.clientWidth / 2 - x * mp.s; mp.ty = (b.clientHeight - 110) / 2 - (y - MAPD.y0) * mp.s;
   clampView(); applyView();
 }
-function fitBox(x0, y0, x1, y1){
-  const b = box();
-  const s = Math.min(b.clientWidth / (x1 - x0), b.clientHeight / (y1 - y0));
-  centerOn((x0 + x1) / 2, (y0 + y1) / 2, Math.min(s, 0.9));
+function fitPts(pts, pad = 90, maxS = 1.1){
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), b = box();
+  const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  const s = Math.min(b.clientWidth / (x1 - x0), (b.clientHeight - 120) / (y1 - y0));
+  centerOn((x0 + x1) / 2, (y0 + y1) / 2, Math.min(s, maxS));
 }
-function fitInitial(route){
-  if(mp.focus && PT[mp.focus]){ const p = PT[mp.focus]; centerOn(p[0], p[1], 0.8); return; }     // 從「地圖 ›」跳過來：放大到那一攤
-  if(route.length){                                                                               // 有收藏：剛好框住所有收藏
-    const xs = route.map(e => PT[e.b][0]), ys = route.map(e => PT[e.b][1]), pad = 120;
-    fitBox(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad); return;
-  }
-  mp.s = fitScale(); clampView(); applyView();                                                    // 沒收藏：看全圖
+function fitInitial(){
+  if(mp.focus && CELLS[mp.focus]){ const c = cen(mp.focus); centerOn(c[0], c[1], 1.25); mp.focus = ""; return; }
+  if(ROUTE){ fitPts(ROUTE.pts); return; }
+  const favs = EX.filter(e => isFav(e.id) && CELLS[e.b]).map(e => cen(e.b));
+  if(NAV.pos) favs.push(cen(NAV.pos));
+  if(favs.length > 1){ fitPts(favs); return; }
+  if(favs.length === 1){ centerOn(favs[0][0], favs[0][1], 1.1); return; }
+  mp.s = fitScale(); clampView(); applyView();
 }
 
-/* --- 手勢：一指拖曳、兩指縮放、滾輪縮放、輕點攤位 --- */
+/* 手勢：一指拖曳、兩指縮放、滾輪縮放、輕點攤位 */
 function bindMap(){
   const b = box(), pts = new Map();
   let moved = 0, pinch = null, multi = false;
   const rel = e => { const r = b.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   b.addEventListener("pointerdown", e => {
+    if(e.target.closest(".bubble,.hud")) return;            // 對話框、導航面板上的按鈕照常點
     b.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e));
     if(pts.size === 1){ moved = 0; multi = false; }
     if(pts.size === 2){ multi = true; const [p, q] = [...pts.values()];
@@ -480,8 +798,8 @@ function bindMap(){
       clampView(); applyView();
     } else if(pts.size === 2 && pinch){
       const [a, c] = [...pts.values()], d = Math.hypot(a[0]-c[0], a[1]-c[1]) || 1, m = [(a[0]+c[0])/2, (a[1]+c[1])/2];
-      mp.tx += m[0] - pinch.m[0]; mp.ty += m[1] - pinch.m[1];   // 兩指一起移動＝拖曳
-      zoomAt(d / pinch.d, m[0], m[1]);                          // 兩指張開／合起＝縮放
+      mp.tx += m[0] - pinch.m[0]; mp.ty += m[1] - pinch.m[1];
+      zoomAt(d / pinch.d, m[0], m[1]);
       pinch = {d, m};
     }
   });
@@ -489,33 +807,172 @@ function bindMap(){
     if(!pts.has(e.pointerId)) return;
     const p = pts.get(e.pointerId); pts.delete(e.pointerId);
     if(pts.size < 2) pinch = null;
-    if(!pts.size && !multi && moved < 8) tapAt(p[0], p[1]);     // 幾乎沒移動＝輕點
+    if(!pts.size && !multi && moved < 8) tapAt(p[0], p[1]);
   };
   b.addEventListener("pointerup", up);
   b.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch = null; multi = true; });
   b.addEventListener("wheel", e => { e.preventDefault(); const p = rel(e); zoomAt(e.deltaY < 0 ? 1.2 : 1/1.2, p[0], p[1]); }, {passive:false});
 }
-
-/* 輕點地圖：換算成地圖座標，找最近的攤位 */
+/* 輕點：點到哪一格就把它點起來 */
 function tapAt(px, py){
-  const x = (px - mp.tx) / mp.s, y = (py - mp.ty) / mp.s;
-  let best = null, bd = Infinity;
-  for(const code in PT){
-    if(!BY_BOOTH[code]) continue;
-    const [bx, by] = PT[code], dx = Math.abs(bx - x), dy = Math.abs(by - y);
-    // 一般攤位約 60×35：點在格子範圍內就算；大攤位（例如 B-202）放寬到 70 以內
-    const d = dx*dx + (dy*1.7)**2;
-    if((dx < 32 && dy < 20) || d < 70*70){ if(d < bd){ bd = d; best = code; } }
-  }
-  if(best) openSheet(BY_BOOTH[best].id);
+  const [x, y] = toMap(px, py);
+  let hit = "";
+  for(const code in CELLS){ const [cx, cy, w, h] = CELLS[code]; if(x >= cx && x <= cx + w && y >= cy && y <= cy + h){ hit = code; break; } }
+  if(hit && BY_BOOTH[hit]){ select(hit); return; }
+  if(hit){ toast(`${hit}：官網目前沒有這攤的資料`); select(""); return; }
+  const lm = MAPD.lm.concat(MAPD.soft).find(l => x >= l.r[0] && x <= l.r[0] + l.r[2] && y >= l.r[1] && y <= l.r[1] + l.r[3]);
+  if(lm) toast(lm.t);
+  select("");
 }
-window.addEventListener("resize", () => { if(st.tab === "map" && MAPD && mp.s){ clampView(); applyView(); } });
+function select(code){
+  if(SEL === code) return;
+  SEL = code;
+  // 地圖縮太小時，點下去自動拉近到那一攤，才看得到它彈起來
+  if(code && mp.s < .6){ const c = cen(code); centerOn(c[0], c[1], .95); }
+  repaintOverlay(); renderBubble();
+}
 
+/* 點起來的攤位上方的小對話框 */
+function renderBubble(){
+  const bb = $("#bubble"); if(!bb) return;
+  const e = SEL && BY_BOOTH[SEL];
+  if(!e){ bb.hidden = true; return; }
+  const fav = isFav(e.id), here = NAV.pos === e.b;
+  bb.innerHTML = `<div class="bt"><img alt="" src="${img(e.logo,80)}"><div style="min-width:0;flex:1">
+      <div class="bn">${esc(e.n)}</div><div class="bm">${e.b}・${flag(e.c)}${isDone(e.id)?"・✓ 逛過":""}</div></div></div>
+    <div class="ba"><button class="b-fav${fav?" on":""}" data-fav="${e.id}" aria-label="收藏">${fav?"♥":"♡"}</button>
+      <button class="b-go" data-go="${e.b}">${NAV.tgt === e.b ? "導航中" : "前往"}</button>
+      <button class="b-here${here?" on":""}" data-here="${e.b}">${here?"我在這 ✓":"我在這"}</button>
+      <button data-open="${e.id}">詳情</button></div>`;
+  bb.hidden = false;
+  placeBubble();
+}
+function placeBubble(){
+  const bb = $("#bubble"); if(!bb || bb.hidden || !SEL) return;
+  const [x, y, w, h] = CELLS[SEL], b = box();
+  let [sx, sy] = toScreen(x + w/2, y - h * .5);
+  const bw = Math.min(250, b.clientWidth - 16);
+  const left = Math.max(8 + bw/2, Math.min(b.clientWidth - 8 - bw/2, sx));
+  const below = sy < 130;
+  if(below) sy = toScreen(x + w/2, y + h * 1.15)[1];
+  bb.classList.toggle("below", below);
+  bb.style.left = left + "px"; bb.style.top = (below ? sy + 10 : sy - 10) + "px";
+  bb.style.setProperty("--tail", `${Math.max(14, Math.min(bw - 14, bw/2 + sx - left))}px`);
+}
+
+/* ============================================================
+   導航面板（HUD）＋ 指南針
+   ============================================================ */
+const COMP = { on:false, offset:null, heading:null, listening:false };
+function renderHUD(){
+  const h = $("#hud"); if(!h) return;
+  if(NAV.tgt && ROUTE){
+    const e = BY_BOOTH[NAV.tgt], a = nextAngle();
+    const live = COMP.on && COMP.offset != null && COMP.heading != null;
+    h.innerHTML = `<button class="compass${live?" live":""}" id="compassBtn" aria-label="指南針">
+        <svg viewBox="-24 -24 48 48" id="needle" style="transform:rotate(${arrowRot().toFixed(0)}deg)"><path d="M0 -20l9 22l-9 -6l-9 6z" fill="${live?"#fff":"var(--main)"}"/></svg>
+        <span class="lbl">${live ? "實際方向" : COMP.on ? "校準中" : "地圖方向"}</span></button>
+      <div class="txt"><div class="t1">前往 <b>${NAV.tgt}</b> ${esc(e ? e.n : "")}</div>
+        <div>約 <b>${meters(ROUTE.len)}</b> 公尺・${live ? "跟著箭頭走" : `先往地圖<b>${dirWord(a)}</b>走`}</div>
+        <div class="row"><button class="pri" id="arrive">我到了</button><button id="compassToggle">${COMP.on ? "關閉指南針" : "🧭 指南針"}</button></div></div>
+      <button class="x" id="navClose" aria-label="取消導航">×</button>`;
+    return;
+  }
+  // 沒有目的地：推薦離角色最近、還沒逛的收藏
+  const near = EX.filter(e => isFav(e.id) && !isDone(e.id) && CELLS[e.b]).sort((a, b) => straight(a.b) - straight(b.b)).slice(0, 3);
+  const where = NAV.pos ? `小角色在 <b>${NAV.pos}</b>` : `從 <b>一般票入口</b> 出發`;
+  h.innerHTML = `<div class="txt"><div>${where}${near.length ? "・下一站去哪？" : ""}</div>
+    ${near.length ? `<div class="row">${near.map(e => `<button data-go="${e.b}">${e.b} ${esc(shortName(e.n, 5))}・${meters(straight(e.b))}m</button>`).join("")}</div>`
+                  : `<div>${EX.some(e => isFav(e.id)) ? "🎉 收藏都逛完了！點任一攤可以繼續逛" : "點任一攤，按「前往」開始導航"}</div>`}</div>`;
+}
+/* 箭頭角度：有校準過的指南針＝實際方向；沒有＝地圖上的方向（地圖上方＝聖誕樹、舞台那側） */
+function arrowRot(){
+  const a = nextAngle() ?? 0;
+  if(COMP.on && COMP.offset != null && COMP.heading != null) return (COMP.offset + a - COMP.heading + 720) % 360;
+  return a;
+}
+let needleRaf = 0;
+function updateNeedle(){
+  if(needleRaf) return;
+  needleRaf = requestAnimationFrame(() => { needleRaf = 0; const n = $("#needle"); if(n) n.style.transform = `rotate(${arrowRot().toFixed(0)}deg)`; });
+}
+/* 讀手機的指北方向：iOS 有 webkitCompassHeading；Android 用 deviceorientationabsolute */
+function onOrient(ev){
+  let h = null;
+  if(typeof ev.webkitCompassHeading === "number") h = ev.webkitCompassHeading;
+  else if(ev.absolute && typeof ev.alpha === "number") h = (360 - ev.alpha) % 360;
+  if(h == null) return;
+  const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  h = (h + ang + 360) % 360;
+  // 平滑一下，避免箭頭一直抖
+  if(COMP.heading == null) COMP.heading = h;
+  else { let d = ((h - COMP.heading + 540) % 360) - 180; COMP.heading = (COMP.heading + d * .25 + 360) % 360; }
+  if(COMP.on && COMP.offset != null) updateNeedle();
+}
+async function startCompass(){
+  try{
+    if(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+      const r = await DeviceOrientationEvent.requestPermission();      // iPhone 要使用者同意
+      if(r !== "granted"){ toast("沒有取得方向權限"); return; }
+    }
+  }catch(e){ toast("這台裝置不支援指南針"); return; }
+  if(!COMP.listening){
+    window.addEventListener("deviceorientationabsolute", onOrient);
+    window.addEventListener("deviceorientation", onOrient);
+    COMP.listening = true;
+  }
+  COMP.on = true;
+  openCal();
+}
+/* 校準：面向一個看得到的大地標按「對準了」，算出「地圖上方」是真實世界的哪個方向 */
+const CAL_LM = ["舞台區","商務媒合區","服務台","主視覺打卡牆","聖誕樹"];
+function openCal(){
+  const from = posPoint();
+  $("#calIn").innerHTML = `<h3>🧭 校準指南針</h3>
+    <p>${NAV.pos ? `站在 <b>${NAV.pos}</b> 附近` : "站在<b>一般票入口</b>"}，把手機<b>平放</b>、手機頂端<b>對準</b>下面一個你看得到的地標，再點它。</p>
+    <div class="opts">${CAL_LM.map(t => `<button data-cal="${t}">${t}</button>`).join("")}</div>
+    <button class="cancel" data-calx>先不用</button>`;
+  $("#cal").hidden = false;
+}
+function doCal(name){
+  const l = MAPD.lm.find(x => x.t === name); if(!l) return;
+  if(COMP.heading == null){ toast("還讀不到方向，轉一下手機再試"); return; }
+  const a0 = angleOf(posPoint(), [l.r[0] + l.r[2]/2, l.r[1] + l.r[3]/2]);
+  COMP.offset = (COMP.heading - a0 + 360) % 360;
+  $("#cal").hidden = true; toast("校準好了，跟著箭頭走"); renderHUD();
+}
+
+/* 設定目的地／我的位置 */
+function setTarget(code){
+  NAV.tgt = code; saveNav(); computeRoute();
+  if(st.tab === "map"){ repaintOverlay(); renderHUD(); renderBubble(); if(ROUTE) fitPts(ROUTE.pts); }
+}
+function setPos(code){
+  NAV.pos = code; saveNav(); computeRoute();
+  if(st.sort === "zone") st.sort = "near";
+  if(st.tab === "map"){ repaintOverlay(); renderHUD(); renderBubble(); }
+}
+function arrive(){
+  const code = NAV.tgt, e = BY_BOOTH[code];
+  NAV.pos = code; NAV.tgt = ""; saveNav(); ROUTE = null;
+  if(e && isFav(e.id) && !isDone(e.id)){ pocket[e.id].v = 1; save(); toast(`✓ 抵達 ${code}，已標記逛過`); }
+  else toast(`抵達 ${code}`);
+  SEL = ""; repaintOverlay(); renderBubble(); renderHUD();
+}
+
+/* ============================================================
+   切換分頁
+   ============================================================ */
 function render(){
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === st.tab));
   $("#searchBox").hidden = st.tab === "map";
   renderChips();
   ({explore:renderExplore, list:renderList, map:renderMap})[st.tab]();
+}
+function goTab(tab){
+  st.tab = tab;
+  history.replaceState(history.state, "", "#" + tab);
+  render(); scrollTo(0, 0);
 }
 
 /* ============================================================
@@ -523,15 +980,15 @@ function render(){
    ============================================================ */
 let openId = null;
 function sheetHTML(e){
-  const fav = isFav(e.id), done = isDone(e.id);
+  const fav = isFav(e.id), done = isDone(e.id), onMap = !!CELLS[e.b];
   const link = (u, t) => u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : "";
   return `<div class="grab"></div>
     <div class="top"><img alt="" src="${img(e.logo,160)}"><div><h2>${esc(e.n)}</h2>
       <div class="meta" style="font-size:13px;color:var(--ink-2)">${COUNTRY[e.c]||esc(e.c)}・${e.t}</div></div>
       <button class="x" data-close aria-label="關閉">×</button></div>
     <div class="where"><div class="code">${esc(e.b)}</div>
-      <div class="grow">${e.zone} 區<small>${PT[e.b] ? "看它在平面圖上的位置" : "平面圖上暫時找不到這攤"}</small></div>
-      ${PT[e.b] ? `<button class="mapgo" data-goto="${e.id}">地圖 ›</button>` : ""}</div>
+      <div class="grow">${e.zone} 區<small>${onMap ? "在攤位圖上看位置" : "平面圖上暫時找不到這攤"}</small></div>
+      ${onMap ? `<button class="mapgo" data-goto="${e.b}">地圖 ›</button><button class="mapgo" data-go="${e.b}">前往</button>` : ""}</div>
     <div class="acts">
       <button class="act fav${fav?" on":""}" data-fav="${e.id}">${fav?"♥ 已收藏":"♡ 加入口袋"}</button>
       <button class="act vis${done?" on":""}" data-done="${e.id}">${done?"✓ 逛過了":"□ 標記逛過"}</button>
@@ -563,31 +1020,39 @@ window.addEventListener("popstate", () => {
   if(openId) closeSheet(true);
   if(afterClose){ const f = afterClose; afterClose = null; f(); }
 });
-function goTab(tab){
-  st.tab = tab;
-  history.replaceState(history.state, "", "#" + tab);   // 換分頁只改網址、不多一筆瀏覽紀錄
-  render(); scrollTo(0, 0);
-}
-
-/* 作品圖捲到最左／最右時，把那一邊的箭頭藏起來 */
-document.addEventListener("scroll", ev => {
+document.addEventListener("scroll", ev => {   // 作品圖捲到底時藏起那一邊的箭頭
   const g = ev.target;
   if(!(g instanceof Element) || !g.classList.contains("gallery")) return;
-  const box = g.parentElement;
-  box.querySelector(".arw.l").hidden = g.scrollLeft < 4;
-  box.querySelector(".arw.r").hidden = g.scrollLeft + g.clientWidth > g.scrollWidth - 4;
-}, true);   // true＝在捕捉階段監聽，才收得到「圖片列」自己的捲動
+  const b = g.parentElement;
+  b.querySelector(".arw.l").hidden = g.scrollLeft < 4;
+  b.querySelector(".arw.r").hidden = g.scrollLeft + g.clientWidth > g.scrollWidth - 4;
+}, true);
 
 /* ============================================================
-   點擊事件（全部集中在這裡處理）
+   點擊事件（全部集中在這裡）
    ============================================================ */
+function leaveSheetThen(fn){ if(openId){ afterClose = fn; closeSheet(); } else fn(); }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-gal],[data-goto],[data-zoom],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim");
+  const t = ev.target.closest("[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
   if(!t) return;
-  if(t.dataset.goto){   // 詳情裡的「地圖 ›」：關掉抽屜 → 切到攤位圖 → 放大到這一攤並閃爍
-    const e = BY_ID[t.dataset.goto];
-    afterClose = () => { mp.focus = e.b; mp.needFit = true; goTab("map"); };
-    closeSheet();
+  if(t.dataset.gal){
+    const g = t.parentElement.querySelector(".gallery");
+    g.scrollBy({left: ((g.querySelector("img")?.offsetWidth || 300) + 8) * +t.dataset.gal, behavior: "smooth"});
+    return;
+  }
+  if(t.dataset.go){   // 前往：設成目的地，切到地圖畫路線
+    const code = t.dataset.go;
+    leaveSheetThen(() => {
+      SEL = ""; setTarget(code);
+      if(st.tab !== "map"){ mp.needFit = true; goTab("map"); }
+      toast(`開始導航到 ${code}`);
+    });
+    return;
+  }
+  if(t.dataset.here){ setPos(NAV.pos === t.dataset.here ? "" : t.dataset.here); toast(NAV.pos ? `小角色移到 ${NAV.pos}` : "改回從入口出發"); return; }
+  if(t.dataset.goto){   // 地圖 ›：切到攤位圖，把那一攤點起來
+    const code = t.dataset.goto;
+    leaveSheetThen(() => { SEL = code; mp.focus = code; mp.needFit = true; goTab("map"); renderBubble(); });
     return;
   }
   if(t.dataset.zoom){
@@ -596,13 +1061,22 @@ document.addEventListener("click", ev => {
     else zoomAt(+t.dataset.zoom, b.clientWidth / 2, b.clientHeight / 2);
     return;
   }
-  if(t.dataset.gal){   // 電腦版作品圖箭頭：一次捲動約一張圖的寬度
-    const g = t.parentElement.querySelector(".gallery");
-    const step = (g.querySelector("img")?.offsetWidth || 300) + 8;
-    g.scrollBy({left: step * +t.dataset.gal, behavior: "smooth"});
+  if(t.dataset.only !== undefined){ st.only = !st.only; t.classList.toggle("on", st.only); $("#mapsvg").classList.toggle("only", st.only); return; }
+  if(t.dataset.sort){ st.sort = t.dataset.sort; render(); return; }
+  if(t.dataset.cal){ doCal(t.dataset.cal); return; }
+  if(t.dataset.calx !== undefined){ $("#cal").hidden = true; COMP.on = COMP.offset != null; renderHUD(); return; }
+  if(t.id === "arrive"){ arrive(); return; }
+  if(t.id === "navClose"){ setTarget(""); toast("已取消導航"); return; }
+  if(t.id === "compassToggle" || t.id === "compassBtn"){
+    if(COMP.on && t.id === "compassBtn" && COMP.offset != null){ openCal(); return; }   // 點指南針本體＝重新校準
+    if(COMP.on){ COMP.on = false; renderHUD(); return; }
+    startCompass().then(renderHUD);
     return;
   }
-  if(t.dataset.fav){ toggleFav(t.dataset.fav); refresh(); toast(isFav(t.dataset.fav) ? "♥ 已加入口袋名單" : "已移出口袋名單"); return; }
+  if(t.dataset.fav){
+    toggleFav(t.dataset.fav); refresh();
+    toast(isFav(t.dataset.fav) ? "♥ 已加入口袋名單" : "已移出口袋名單"); return;
+  }
   if(t.dataset.done){ toggleDone(t.dataset.done); refresh(); return; }
   if(t.dataset.close !== undefined || t.id === "scrim"){ closeSheet(); return; }
   if(t.dataset.more !== undefined){ t.classList.toggle("open"); return; }
@@ -610,37 +1084,35 @@ document.addEventListener("click", ev => {
   if(t.dataset.zone !== undefined){ st.zone = st.zone === t.dataset.zone ? "" : t.dataset.zone; render(); return; }
   if(t.dataset.country){ st.country = st.country === t.dataset.country ? "" : t.dataset.country; render(); return; }
   if(t.dataset.type){ st.type = st.type === t.dataset.type ? "" : t.dataset.type; render(); return; }
-  if(t.classList.contains("tab")){ if(t.dataset.tab === "map"){ mp.focus = ""; mp.needFit = true; } goTab(t.dataset.tab); return; }
+  if(t.classList.contains("tab")){ if(t.dataset.tab === "map"){ mp.needFit = true; } goTab(t.dataset.tab); return; }
   if(t.id === "hideDone"){ st.hideDone = !st.hideDone; render(); return; }
   if(t.id === "copy"){ copyList(); return; }
   if(t.id === "clr"){ $("#q").value = ""; st.q = ""; $("#clr").hidden = true; render(); return; }
 });
 
-/* 收藏/打勾後：重畫列表，但保留捲動位置；抽屜開著就一起更新 */
+/* 收藏/打勾後重畫，但保留捲動位置；在地圖上就只更新疊加層 */
 function refresh(){
-  const y = scrollY; render(); scrollTo(0, y);
+  if(st.tab === "map"){ repaintOverlay(); renderBubble(); renderHUD(); }
+  else { const y = scrollY; render(); scrollTo(0, y); }
   if(openId){ const s = $("#sheet").scrollTop; $("#sheetIn").innerHTML = sheetHTML(BY_ID[openId]); $("#sheet").scrollTop = s; }
 }
-
-/* 搜尋框：打字就即時篩選 */
 $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); $("#clr").hidden = !st.q; render(); });
+window.addEventListener("resize", () => { if(st.tab === "map" && MAPD && mp.s){ clampView(); applyView(); } });
 
 /* 複製清單：方便貼到 LINE 給朋友，也當作備份 */
 function copyList(){
-  const route = routeOrder(), done = EX.filter(e => isFav(e.id) && isDone(e.id));
-  const txt = "🎨 2026 台中插畫展 口袋名單\n" +
-    route.map((e, i) => `${i + 1}. ${e.b}　${e.n}`).join("\n") +
+  const todo = sortedTodo(), done = EX.filter(e => isFav(e.id) && isDone(e.id));
+  const txt = "🎨 2026 台中插畫展 口袋名單\n" + todo.map(e => `・${e.b}　${e.n}`).join("\n") +
     (done.length ? "\n—— 已逛過 ——\n" + done.map(e => `✓ ${e.b}　${e.n}`).join("\n") : "");
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
     .then(() => toast("已複製，可以貼到 LINE 了"))
     .catch(() => { prompt("請手動複製：", txt); });
 }
 
-let tt; function toast(msg){ const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1600); }
-
-/* 啟動：網址 #list 會直接打開口袋名單 */
-const h = location.hash.slice(1);
-if(["explore","list","map"].includes(h)) st.tab = h;
+/* 啟動 */
+const h0 = location.hash.slice(1);
+if(["explore","list","map"].includes(h0)) st.tab = h0;
+if(MAPD) computeRoute();
 updateBadge(); render();
 </script>
 </body>
