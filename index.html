@@ -157,6 +157,38 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .links a{text-decoration:none}
 
+/* ---------- 口袋名單的路線編號 ---------- */
+.no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--heart);color:#fff;font-size:12px;font-weight:800}
+
+/* ---------- 攤位詳情：「地圖 ›」按鈕 ---------- */
+.where .grow{flex:1}
+.mapgo{background:#fff;color:var(--main-ink);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;white-space:nowrap}
+
+/* ---------- 攤位圖 ---------- */
+.maptools{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.maptools .info{flex:1;font-size:13px;color:var(--ink-2);line-height:1.4}
+.zb{flex:none;width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid var(--line);font-size:18px;font-weight:700}
+.mapbox{position:relative;overflow:hidden;border-radius:var(--radius);background:#f5f9fb;
+  height:calc(100vh - 200px);height:calc(100dvh - 200px - env(safe-area-inset-bottom)); /* dvh＝扣掉手機網址列後的真實高度 */
+  min-height:320px;
+  touch-action:none;          /* 手勢交給地圖自己處理（縮放、拖曳），不要讓整頁跟著捲 */
+  cursor:grab;user-select:none;-webkit-user-select:none}
+.mapin{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.mapin img{display:block;pointer-events:none;-webkit-user-drag:none}
+.mapin svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+/* 地圖上的標記：用 --k 反向縮放，不管地圖放多大，圓點在螢幕上都一樣大 */
+.mk{transform:translate(var(--x),var(--y)) scale(var(--k,1))}
+.mk .dot{fill:var(--heart);stroke:#fff;stroke-width:3}
+.mk text{fill:#fff;font:800 14px var(--sans);text-anchor:middle;dominant-baseline:central}
+.mk.done .dot{fill:var(--done)}
+.mk.done text{font-size:11px}
+.mk .ring{fill:none;stroke:var(--main);stroke-width:5;transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+.mk .ring.r2{animation-delay:.8s}
+@keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.8);opacity:0}}
+/* 路線虛線：粗細也乘上 --k，地圖放大縮小時線在螢幕上一樣粗 */
+.route{fill:none;stroke:var(--heart);stroke-linecap:round;opacity:.75;
+  stroke-width:calc(var(--k,1) * 3px);stroke-dasharray:calc(var(--k,1) * 7px) calc(var(--k,1) * 6px)}
+
 /* 小提示（例如「已複製」） */
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
@@ -197,6 +229,8 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 
 <!-- 展商資料（由 更新資料.py 產生） -->
 <script src="data.js"></script>
+<!-- 攤位平面圖：底圖 + 每個攤位號的中心座標 -->
+<script src="map.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -218,8 +252,8 @@ const flag = c => COUNTRY[c] || c;
 /* 展商介紹裡有人打了 **粗體** 記號，顯示前清掉 */
 const clean = s => String(s || "").replace(/\*\*/g, "");
 
-/* 攤位號拆解：A-1315 → A 區、第 13 排、第 15 號（排號是依編號規律推估）
-   order 用來排序：照「區 → 排 → 號」，比單純文字排序更接近實際走的順序 */
+/* 攤位號拆解：A-1315 → A 區；order 只用來讓「探索」列表照編號排整齊
+   （實際位置看攤位圖，編號跟「第幾排」沒有直接對應） */
 function parseBooth(b){
   const m = /^([A-Z])-(\d+)$/.exec(b || "");
   if(!m) return {zone:"?", row:0, seat:0, order:"Z"};
@@ -233,6 +267,9 @@ function parseBooth(b){
 const EX = (window.EXHIBITORS || []).map(e => ({...e, ...parseBooth(e.b)}));
 EX.sort((a,b) => a.order.localeCompare(b.order));
 const BY_ID = Object.fromEntries(EX.map(e => [e.id, e]));
+const BY_BOOTH = Object.fromEntries(EX.map(e => [e.b, e]));
+const MAPD = window.MAP || null;          // 攤位圖資料（map.js）
+const PT = MAPD ? MAPD.pts : {};          // 攤位號 → 地圖上的 [x, y]
 
 /* ============================================================
    收藏與「逛過」：存在這支手機的瀏覽器裡（localStorage）
@@ -247,6 +284,20 @@ const isDone = id => !!(pocket[id] && pocket[id].v);
 function toggleFav(id){ isFav(id) ? delete pocket[id] : (pocket[id] = {v:0}); save(); }
 function toggleDone(id){ if(!pocket[id]) pocket[id] = {v:0}; pocket[id].v = pocket[id].v ? 0 : 1; save(); }
 function updateBadge(){ const n = Object.keys(pocket).length; const b = $("#badge"); b.textContent = n; b.hidden = !n; }
+
+/* 建議路線：從「一般票入口」出發，每次走到「離現在位置最近、還沒逛的收藏」
+   （就像在地圖上一直找最近的下一站；不保證最短，但不會在展場來回折返） */
+function routeOrder(){
+  const todo = EX.filter(e => isFav(e.id) && !isDone(e.id));
+  const left = todo.filter(e => PT[e.b]), noPos = todo.filter(e => !PT[e.b]);
+  const out = []; let cur = MAPD ? MAPD.start : [0, 0];
+  while(left.length){
+    let bi = 0, bd = Infinity;
+    left.forEach((e, i) => { const p = PT[e.b], d = (p[0]-cur[0])**2 + (p[1]-cur[1])**2; if(d < bd){ bd = d; bi = i; } });
+    const e = left.splice(bi, 1)[0]; out.push(e); cur = PT[e.b];
+  }
+  return out.concat(noPos);   // 地圖上找不到位置的放最後
+}
 
 /* ============================================================
    畫面狀態
@@ -281,13 +332,13 @@ function renderChips(){
 }
 
 /* ---------- 一張展商卡片 ---------- */
-function cardHTML(e, withCheck){
+function cardHTML(e, withCheck, num){
   const fav = isFav(e.id), done = isDone(e.id);
   return `<div class="card${withCheck&&done?" done":""}" data-open="${e.id}">
     ${withCheck ? `<button class="chk${done?" on":""}" data-done="${e.id}" aria-label="逛過了"><span>${done?"✓":""}</span></button>` : ""}
     <img class="logo" loading="lazy" alt="" src="${img(e.logo,120)}">
     <div class="info"><div class="nm">${esc(e.n)}</div>
-      <div class="meta"><span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}</div></div>
+      <div class="meta">${num ? `<span class="no">${num}</span>` : ""}<span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}</div></div>
     <button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋名單"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button>
   </div>`;
 }
@@ -303,39 +354,162 @@ function renderExplore(){
     `<p class="count">共 ${list.length} 攤${list.length===EX.length?"":`（全部 ${EX.length} 攤）`}・點卡片看作品，按 ♥ 加入口袋名單</p>` +
     (list.length ? `<div class="list">${list.map(e => cardHTML(e,false)).join("")}</div>`
                  : `<div class="empty"><div class="big">🔍</div>找不到符合的攤位，換個關鍵字試試</div>`) +
-    `<p class="note">資料來源：台中國際插畫博覽會官網展商名單，更新於 ${esc(window.UPDATED||"")}。本頁為非官方整理，排數由攤位編號推估，一切以現場與官方公告為準。</p>`;
+    `<p class="note">資料來源：台中國際插畫博覽會官網展商名單，更新於 ${esc(window.UPDATED||"")}。本頁為非官方整理，一切以現場與官方公告為準。</p>`;
 }
 
-/* ---------- 口袋名單分頁：依「區 → 排」分組，照順路順序排 ---------- */
+/* ---------- 口袋名單分頁：照「建議路線」排，編號跟地圖上的一樣 ---------- */
 function renderList(){
   const all = EX.filter(e => isFav(e.id));
-  const doneN = all.filter(e => isDone(e.id)).length;
+  const doneAll = all.filter(e => isDone(e.id));
   if(!all.length){
     $("#view").innerHTML = `<div class="empty"><div class="big">💌</div>口袋名單還是空的<br>到「探索」按 ♥ 收藏想去的攤位</div>`;
     return;
   }
-  const list = all.filter(e => matchQ(e) && !(st.hideDone && isDone(e.id)));
-  let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneN}</b> 攤</div>
+  const route = routeOrder();
+  const todo = route.filter(matchQ), done = doneAll.filter(matchQ);
+  let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneAll.length}</b> 攤</div>
     <button class="btn${st.hideDone?" pri":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button>
     <button class="btn" id="copy">複製清單</button></div>`;
-  let last = "";
-  for(const e of list){
-    const g = `${e.zone}${e.row}`;
-    if(g !== last){ html += `<div class="grp"><span class="zone">${e.zone}</span>${e.zone} 區・第 ${e.row} 排</div>`; last = g; }
-    html += cardHTML(e, true);
+  if(todo.length){
+    html += `<div class="grp">建議順序・從一般票入口出發</div>`;
+    html += todo.map(e => cardHTML(e, true, route.indexOf(e) + 1)).join("");
   }
-  if(!list.length) html += `<div class="empty">${st.hideDone?"🎉 收藏的都逛完了！":"沒有符合搜尋的攤位"}</div>`;
-  html += `<p class="note">照「區 → 排 → 號」排序，同一排的攤位會排在一起，照順序走比較不會繞路。左邊方框打勾＝逛過了。<br>
+  if(done.length && !st.hideDone){
+    html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, true)).join("");
+  }
+  if(!todo.length && (st.hideDone || !done.length)){
+    html += `<div class="empty">${route.length ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
+  }
+  html += `<p class="note">編號＝建議順序：從一般票入口出發，每次走到最近的下一攤，到「攤位圖」可以看路線。左邊方框打勾＝逛過了，會移到最下面，路線也會重新排。<br>
     ⚠️ 收藏只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。</p>`;
   $("#view").innerHTML = html;
 }
 
-/* ---------- 攤位圖分頁（官方公布後補上） ---------- */
+/* ============================================================
+   攤位圖：官方平面圖當底圖，上面疊收藏標記；可兩指縮放、拖曳、點攤位
+   ============================================================ */
+const mp = { s:0, tx:0, ty:0, focus:"", needFit:true };   // s＝縮放倍率，tx/ty＝位移，focus＝要閃爍提示的攤位號
+const MAXS = 1.3;                                          // 最多放大到原圖 1.3 倍
+const mk = (p, inner, cls) => `<g class="mk ${cls}" style="--x:${p[0]}px;--y:${p[1]}px">${inner}</g>`;
+// 編號圓點往格子右上角挪一點，放大時才不會蓋住攤位號（閃爍圈圈仍對準格子中心）
+const pin = p => [p[0] + 31, p[1] - 17];
+
 function renderMap(){
-  $("#view").innerHTML = `<div class="empty"><div class="big">🗺️</div><b>攤位圖整理中</b><br>
-    官方公布攤位平面圖後會更新在這裡，<br>屆時口袋名單的攤位會直接在地圖上亮起來。<br><br>
-    目前可以先用攤位號找：<span class="booth">A-1315</span> ＝ A 區第 13 排</div>`;
+  if(!MAPD){
+    $("#view").innerHTML = `<div class="empty"><div class="big">🗺️</div><b>攤位圖整理中</b></div>`;
+    return;
+  }
+  const route = routeOrder().filter(e => PT[e.b]);
+  const done = EX.filter(e => isFav(e.id) && isDone(e.id) && PT[e.b]);
+  const info = route.length ? `還沒逛 <b>${route.length}</b> 攤・數字＝建議順序`
+             : EX.some(e => isFav(e.id)) ? "🎉 收藏的都逛完了" : "按 ♥ 收藏的攤位會出現在地圖上";
+  let svg = "";
+  if(route.length) svg += `<polyline class="route" points="${[MAPD.start, ...route.map(e => pin(PT[e.b]))].map(p => p.join(",")).join(" ")}"/>`;
+  svg += done.map(e => mk(pin(PT[e.b]), `<circle class="dot" r="9"/><text>✓</text>`, "done")).join("");
+  // 倒過來畫：編號 1 最後畫，疊在最上面
+  svg += route.map((e, i) => mk(pin(PT[e.b]), `<circle class="dot" r="13"/><text>${i + 1}</text>`, "")).reverse().join("");
+  if(mp.focus && PT[mp.focus]) svg += mk(PT[mp.focus], `<circle class="ring" r="22"/><circle class="ring r2" r="22"/>`, "focus");
+
+  $("#view").innerHTML = `<div class="maptools"><div class="info">${info}</div>
+      <button class="zb" data-zoom="1.6" aria-label="放大">＋</button>
+      <button class="zb" data-zoom="0.625" aria-label="縮小">－</button>
+      <button class="zb" data-zoom="fit" aria-label="看全圖">⤢</button></div>
+    <div class="mapbox" id="mapbox"><div class="mapin" id="mapin" style="width:${MAPD.w}px;height:${MAPD.h}px">
+      <img src="${MAPD.img}" width="${MAPD.w}" height="${MAPD.h}" alt="2026 台中插畫展攤位平面圖" draggable="false">
+      <svg id="mapsvg" width="${MAPD.w}" height="${MAPD.h}" viewBox="0 0 ${MAPD.w} ${MAPD.h}">${svg}</svg></div></div>
+    <p class="note">兩指縮放、拖曳移動，點攤位看介紹。虛線＝建議路線：從一般票入口出發，每次走到最近的下一攤。<br>
+      平面圖來源：大會官方 GUIDEMAP，位置以現場為準。</p>`;
+  bindMap();
+  if(mp.needFit || !mp.s){ fitInitial(route); mp.needFit = false; }
+  else { clampView(); applyView(); }
 }
+
+/* --- 縮放與位移 --- */
+const box = () => $("#mapbox");
+const fitScale = () => { const b = box(); return Math.min(b.clientWidth / MAPD.w, b.clientHeight / MAPD.h); };
+function clampView(){   // 地圖比框小時置中；比框大時不讓它拖出邊界
+  const b = box(), w = MAPD.w * mp.s, h = MAPD.h * mp.s, bw = b.clientWidth, bh = b.clientHeight;
+  mp.tx = w <= bw ? (bw - w) / 2 : Math.min(0, Math.max(bw - w, mp.tx));
+  mp.ty = h <= bh ? (bh - h) / 2 : Math.min(0, Math.max(bh - h, mp.ty));
+}
+function applyView(){
+  $("#mapin").style.transform = `translate(${mp.tx}px,${mp.ty}px) scale(${mp.s})`;
+  $("#mapsvg").style.setProperty("--k", (1 / mp.s).toFixed(4));   // 標記反向縮放，螢幕上大小固定
+}
+function zoomAt(f, px, py){   // 以螢幕上 (px,py) 為中心縮放
+  const ns = Math.max(fitScale(), Math.min(MAXS, mp.s * f));
+  mp.tx = px - (px - mp.tx) * ns / mp.s; mp.ty = py - (py - mp.ty) * ns / mp.s; mp.s = ns;
+  clampView(); applyView();
+}
+function centerOn(x, y, s){
+  const b = box();
+  mp.s = Math.max(fitScale(), Math.min(MAXS, s));
+  mp.tx = b.clientWidth / 2 - x * mp.s; mp.ty = b.clientHeight / 2 - y * mp.s;
+  clampView(); applyView();
+}
+function fitBox(x0, y0, x1, y1){
+  const b = box();
+  const s = Math.min(b.clientWidth / (x1 - x0), b.clientHeight / (y1 - y0));
+  centerOn((x0 + x1) / 2, (y0 + y1) / 2, Math.min(s, 0.9));
+}
+function fitInitial(route){
+  if(mp.focus && PT[mp.focus]){ const p = PT[mp.focus]; centerOn(p[0], p[1], 0.8); return; }     // 從「地圖 ›」跳過來：放大到那一攤
+  if(route.length){                                                                               // 有收藏：剛好框住所有收藏
+    const xs = route.map(e => PT[e.b][0]), ys = route.map(e => PT[e.b][1]), pad = 120;
+    fitBox(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad); return;
+  }
+  mp.s = fitScale(); clampView(); applyView();                                                    // 沒收藏：看全圖
+}
+
+/* --- 手勢：一指拖曳、兩指縮放、滾輪縮放、輕點攤位 --- */
+function bindMap(){
+  const b = box(), pts = new Map();
+  let moved = 0, pinch = null, multi = false;
+  const rel = e => { const r = b.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  b.addEventListener("pointerdown", e => {
+    b.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e));
+    if(pts.size === 1){ moved = 0; multi = false; }
+    if(pts.size === 2){ multi = true; const [p, q] = [...pts.values()];
+      pinch = {d: Math.hypot(p[0]-q[0], p[1]-q[1]) || 1, m: [(p[0]+q[0])/2, (p[1]+q[1])/2]}; }
+  });
+  b.addEventListener("pointermove", e => {
+    if(!pts.has(e.pointerId)) return;
+    const p = rel(e), o = pts.get(e.pointerId); pts.set(e.pointerId, p);
+    if(pts.size === 1){
+      mp.tx += p[0] - o[0]; mp.ty += p[1] - o[1]; moved += Math.abs(p[0]-o[0]) + Math.abs(p[1]-o[1]);
+      clampView(); applyView();
+    } else if(pts.size === 2 && pinch){
+      const [a, c] = [...pts.values()], d = Math.hypot(a[0]-c[0], a[1]-c[1]) || 1, m = [(a[0]+c[0])/2, (a[1]+c[1])/2];
+      mp.tx += m[0] - pinch.m[0]; mp.ty += m[1] - pinch.m[1];   // 兩指一起移動＝拖曳
+      zoomAt(d / pinch.d, m[0], m[1]);                          // 兩指張開／合起＝縮放
+      pinch = {d, m};
+    }
+  });
+  const up = e => {
+    if(!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+    if(pts.size < 2) pinch = null;
+    if(!pts.size && !multi && moved < 8) tapAt(p[0], p[1]);     // 幾乎沒移動＝輕點
+  };
+  b.addEventListener("pointerup", up);
+  b.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch = null; multi = true; });
+  b.addEventListener("wheel", e => { e.preventDefault(); const p = rel(e); zoomAt(e.deltaY < 0 ? 1.2 : 1/1.2, p[0], p[1]); }, {passive:false});
+}
+
+/* 輕點地圖：換算成地圖座標，找最近的攤位 */
+function tapAt(px, py){
+  const x = (px - mp.tx) / mp.s, y = (py - mp.ty) / mp.s;
+  let best = null, bd = Infinity;
+  for(const code in PT){
+    if(!BY_BOOTH[code]) continue;
+    const [bx, by] = PT[code], dx = Math.abs(bx - x), dy = Math.abs(by - y);
+    // 一般攤位約 60×35：點在格子範圍內就算；大攤位（例如 B-202）放寬到 70 以內
+    const d = dx*dx + (dy*1.7)**2;
+    if((dx < 32 && dy < 20) || d < 70*70){ if(d < bd){ bd = d; best = code; } }
+  }
+  if(best) openSheet(BY_BOOTH[best].id);
+}
+window.addEventListener("resize", () => { if(st.tab === "map" && MAPD && mp.s){ clampView(); applyView(); } });
 
 function render(){
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === st.tab));
@@ -355,7 +529,9 @@ function sheetHTML(e){
     <div class="top"><img alt="" src="${img(e.logo,160)}"><div><h2>${esc(e.n)}</h2>
       <div class="meta" style="font-size:13px;color:var(--ink-2)">${COUNTRY[e.c]||esc(e.c)}・${e.t}</div></div>
       <button class="x" data-close aria-label="關閉">×</button></div>
-    <div class="where"><div class="code">${esc(e.b)}</div><div>${e.zone} 區・第 ${e.row} 排・${e.seat} 號<small>排數依編號推估，以現場為準</small></div></div>
+    <div class="where"><div class="code">${esc(e.b)}</div>
+      <div class="grow">${e.zone} 區<small>${PT[e.b] ? "看它在平面圖上的位置" : "平面圖上暫時找不到這攤"}</small></div>
+      ${PT[e.b] ? `<button class="mapgo" data-goto="${e.id}">地圖 ›</button>` : ""}</div>
     <div class="acts">
       <button class="act fav${fav?" on":""}" data-fav="${e.id}">${fav?"♥ 已收藏":"♡ 加入口袋"}</button>
       <button class="act vis${done?" on":""}" data-done="${e.id}">${done?"✓ 逛過了":"□ 標記逛過"}</button>
@@ -382,7 +558,16 @@ function closeSheet(fromPop){
   $("#scrim").classList.remove("show"); $("#sheet").classList.remove("show");
   if(!fromPop) history.back();
 }
-window.addEventListener("popstate", () => { if(openId) closeSheet(true); });
+let afterClose = null;   // 抽屜關好之後要做的事（例如跳到地圖）
+window.addEventListener("popstate", () => {
+  if(openId) closeSheet(true);
+  if(afterClose){ const f = afterClose; afterClose = null; f(); }
+});
+function goTab(tab){
+  st.tab = tab;
+  history.replaceState(history.state, "", "#" + tab);   // 換分頁只改網址、不多一筆瀏覽紀錄
+  render(); scrollTo(0, 0);
+}
 
 /* 作品圖捲到最左／最右時，把那一邊的箭頭藏起來 */
 document.addEventListener("scroll", ev => {
@@ -397,8 +582,20 @@ document.addEventListener("scroll", ev => {
    點擊事件（全部集中在這裡處理）
    ============================================================ */
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-gal],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim");
+  const t = ev.target.closest("[data-gal],[data-goto],[data-zoom],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim");
   if(!t) return;
+  if(t.dataset.goto){   // 詳情裡的「地圖 ›」：關掉抽屜 → 切到攤位圖 → 放大到這一攤並閃爍
+    const e = BY_ID[t.dataset.goto];
+    afterClose = () => { mp.focus = e.b; mp.needFit = true; goTab("map"); };
+    closeSheet();
+    return;
+  }
+  if(t.dataset.zoom){
+    const b = box();
+    if(t.dataset.zoom === "fit"){ mp.s = fitScale(); clampView(); applyView(); }
+    else zoomAt(+t.dataset.zoom, b.clientWidth / 2, b.clientHeight / 2);
+    return;
+  }
   if(t.dataset.gal){   // 電腦版作品圖箭頭：一次捲動約一張圖的寬度
     const g = t.parentElement.querySelector(".gallery");
     const step = (g.querySelector("img")?.offsetWidth || 300) + 8;
@@ -413,7 +610,7 @@ document.addEventListener("click", ev => {
   if(t.dataset.zone !== undefined){ st.zone = st.zone === t.dataset.zone ? "" : t.dataset.zone; render(); return; }
   if(t.dataset.country){ st.country = st.country === t.dataset.country ? "" : t.dataset.country; render(); return; }
   if(t.dataset.type){ st.type = st.type === t.dataset.type ? "" : t.dataset.type; render(); return; }
-  if(t.classList.contains("tab")){ st.tab = t.dataset.tab; location.hash = st.tab; render(); scrollTo(0,0); return; }
+  if(t.classList.contains("tab")){ if(t.dataset.tab === "map"){ mp.focus = ""; mp.needFit = true; } goTab(t.dataset.tab); return; }
   if(t.id === "hideDone"){ st.hideDone = !st.hideDone; render(); return; }
   if(t.id === "copy"){ copyList(); return; }
   if(t.id === "clr"){ $("#q").value = ""; st.q = ""; $("#clr").hidden = true; render(); return; }
@@ -430,8 +627,10 @@ $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); $("#clr")
 
 /* 複製清單：方便貼到 LINE 給朋友，也當作備份 */
 function copyList(){
-  const all = EX.filter(e => isFav(e.id));
-  const txt = "🎨 2026 台中插畫展 口袋名單\n" + all.map(e => `${isDone(e.id)?"✓":"・"} ${e.b}　${e.n}`).join("\n");
+  const route = routeOrder(), done = EX.filter(e => isFav(e.id) && isDone(e.id));
+  const txt = "🎨 2026 台中插畫展 口袋名單\n" +
+    route.map((e, i) => `${i + 1}. ${e.b}　${e.n}`).join("\n") +
+    (done.length ? "\n—— 已逛過 ——\n" + done.map(e => `✓ ${e.b}　${e.n}`).join("\n") : "");
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
     .then(() => toast("已複製，可以貼到 LINE 了"))
     .catch(() => { prompt("請手動複製：", txt); });
