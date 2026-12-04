@@ -150,6 +150,12 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 .sheet p{margin:0;white-space:pre-line;color:var(--ink-2)}
 .more-txt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .more-txt.open{display:block}
+/* 作品圖下方的著作權標註 */
+.sheet .credit{font-size:11.5px;color:var(--ink-3);margin:-4px 0 4px}
+.sheet .credit a{color:var(--ink-2)}
+/* 頁尾聲明 */
+.about{font-size:12px;color:var(--ink-3);line-height:1.75;margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
+.about a{color:var(--main-ink);font-weight:700}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .links a{text-decoration:none}
 /* 作品圖左右箭頭：只在「有滑鼠」的裝置出現（電腦）；手機用手指滑就好，不顯示 */
@@ -588,8 +594,13 @@ function renderExplore(){
     `<p class="count">共 ${list.length} 攤${list.length===EX.length?"":`（全部 ${EX.length} 攤）`}・點卡片看作品，按 ♥ 加入口袋名單</p>` +
     (list.length ? `<div class="list">${list.map(e => cardHTML(e,"explore")).join("")}</div>`
                  : `<div class="empty"><div class="big">🔍</div>找不到符合的攤位，換個關鍵字試試</div>`) +
-    `<p class="note">資料來源：台中國際插畫博覽會官網展商名單，更新於 ${esc(window.UPDATED||"")}。本頁為非官方整理，一切以現場與官方公告為準。</p>`;
+    ABOUT();
 }
+/* 頁尾聲明：非官方、非營利、資料來源、下架聯絡方式（探索、口袋名單、攤位圖都會出現） */
+const ABOUT = () => `<div class="about">本頁是個人製作的<b>非官方、非營利</b>逛展小工具，與大會無關，不收費也沒有廣告。<br>
+  展商名稱、介紹與作品圖皆來自<a href="https://illustrationtaipei.com/taichung/exhibitors" target="_blank" rel="noopener">台中國際插畫博覽會官網</a>（更新於 ${esc(window.UPDATED||"")}），
+  作品著作權屬於各創作者；攤位圖依大會官方 GUIDEMAP 重新繪製。一切以現場與官方公告為準。<br>
+  創作者或大會如不希望內容出現在這裡，請私訊 Threads <a href="https://www.threads.net/@hadoooog" target="_blank" rel="noopener">@hadoooog</a>，會盡快下架。</div>`;
 
 /* ---------- 口袋名單：想先去哪自己選，按「前往」就開始導航 ---------- */
 function sortedTodo(){
@@ -618,7 +629,7 @@ function renderList(){
   if(done.length && !st.hideDone) html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, "list")).join("");
   if(!todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
   html += `<p class="note">「前往」會切到攤位圖，畫出沿著走道的路線。到了按「我到了」，那攤會自動打勾，再挑下一攤。<br>
-    ⚠️ 收藏只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。</p>`;
+    ⚠️ 收藏只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。</p>` + ABOUT();
   $("#view").innerHTML = html;
 }
 
@@ -766,8 +777,7 @@ function renderMap(){
     <div class="legend"><span><i style="background:#dbe5f6"></i>台灣</span><span><i style="background:#5a9e4b"></i>日本</span><span><i style="background:#6a72b0"></i>韓國</span>
       <span><i style="background:#e8577a"></i>泰國</span><span><i style="background:#9fd3e8"></i>港澳</span><span><i style="background:#d6a91f"></i>新馬</span>
       <span><i style="background:#7a5236"></i>其他國家</span><span><i style="background:var(--teal);border-radius:50%"></i>集章站</span><span><i style="background:#9aa19c"></i>柱子</span></div>
-    <p class="note">點攤位會跳起來，按「前往」畫出沿走道的路線、「我在這」把小角色放過去。兩指縮放、拖曳移動。距離是估算。<br>
-      平面圖依大會官方 GUIDEMAP 重新繪製，位置以現場為準。</p>`;
+    <p class="note">點攤位會跳起來，按「前往」畫出沿走道的路線、「我在這」把小角色放過去。兩指縮放、拖曳移動。距離是估算。</p>` + ABOUT();
   markSel();
   bindMap();
   if(mp.needFit || !mp.s){ fitInitial(); mp.needFit = false; } else { clampView(); applyView(); }
@@ -1065,7 +1075,8 @@ function sheetHTML(e){
     ${e.img.length ? `<div class="gal">
       <button class="arw l" data-gal="-1" aria-label="上一張" hidden>‹</button>
       <div class="gallery">${e.img.map(p => `<img loading="lazy" alt="作品" src="${img(p,500,"contain")}">`).join("")}</div>
-      <button class="arw r" data-gal="1" aria-label="下一張">›</button></div>` : ""}
+      <button class="arw r" data-gal="1" aria-label="下一張">›</button></div>
+      <p class="credit">作品 © ${e.ig ? `<a href="${esc(e.ig)}" target="_blank" rel="noopener">${esc(e.n)}</a>` : esc(e.n)}・圖片來源：<a href="https://illustrationtaipei.com/taichung/exhibitors/${e.id}" target="_blank" rel="noopener">台中國際插畫博覽會官網</a></p>` : ""}
     ${e.d ? `<h3>品牌介紹 <small>（點文字展開）</small></h3><p class="more-txt" data-more>${esc(clean(e.d))}</p>` : ""}
     ${e.g && e.g !== e.d ? `<h3>商品與服務</h3><p class="more-txt" data-more>${esc(clean(e.g))}</p>` : ""}
     <div class="links">${link(e.ig,"Instagram")}${link(e.fb,"Facebook")}${link(e.web,"作品集網站")}
