@@ -6,6 +6,23 @@
 <title>台中國際插畫博覽會 口袋圖鑑｜2026 非官方逛展小幫手</title>
 <meta name="description" content="2026 台中國際插畫博覽會（12/24–12/27 臺中國際會展中心）非官方逛展小幫手：455 攤搜尋、收藏口袋圖鑑、互動攤位圖、走道導航與指南針。">
 <meta name="theme-color" content="#e8ebe8">
+<!-- Google Analytics 4：統計使用人數與功能點擊次數（不傳個人資料、金額或照片） -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BMSF1GLFP3"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag("js", new Date());
+  // 短碼 ?s=threads／ig／line／fb → 換成 GA 看得懂的來源標記（網址列不變）
+  (function(){
+    var q = new URLSearchParams(location.search), s = (q.get("s") || "").toLowerCase(), cfg = {};
+    var NAME = {threads: "threads", th: "threads", ig: "instagram", instagram: "instagram", line: "line", fb: "facebook", facebook: "facebook"};
+    if(s && !q.get("utm_source")){
+      cfg.page_location = location.origin + location.pathname + "?utm_source=" + encodeURIComponent(NAME[s] || s) +
+        "&utm_medium=social&utm_campaign=itc2026" + location.hash;
+    }
+    gtag("config", "G-BMSF1GLFP3", cfg);
+  })();
+</script>
 <!-- 分享預覽卡片（Threads、LINE、FB、IG 貼連結時顯示的圖和標題） -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hadolh.github.io/illustration-taichung-guide/">
@@ -439,6 +456,8 @@ const COUNTRY = {TW:"台灣",KR:"韓國",HK:"香港",JP:"日本",TH:"泰國",MO:
   CN:"中國",SG:"新加坡",PH:"菲律賓",FR:"法國",AR:"阿根廷",PS:"巴勒斯坦"};
 const flag = c => COUNTRY[c] || c;
 const clean = s => String(s || "").replace(/\*\*/g, "");      // 去掉展商介紹裡的 **粗體** 記號
+/* 功能使用統計：只記「按了哪個功能」，不記個人資料 */
+const track = (name, params) => { try{ if(window.gtag) gtag("event", name, params || {}); }catch(e){} };
 let tt; function toast(msg){ const el = $("#toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1800); }
 
 /* ============================================================
@@ -564,6 +583,7 @@ async function saveSpend(){
   const id = SP.id, amt = parseInt(($("#spAmt").value || "").replace(/[^\d]/g, ""), 10) || 0, note = $("#spNote").value.trim();
   if(!pocket[id]) pocket[id] = {v:1, t:Date.now(), f:0};   // 有買東西＝去過了：自動打勾，但不自動收藏
   const pk = pocket[id];
+  track("spend_save", {has_amount: amt ? 1 : 0, has_note: note ? 1 : 0, photos: SP.list.length});   // 不送金額本身
   if(amt || note || SP.list.length) pk.v = 1;
   try{
     for(const k of SP.removed) await idbDel(k);
@@ -787,6 +807,7 @@ function renderExplore(){
 const ABOUT = () => `<div class="about">本頁是個人製作的<b>非官方、非營利</b>逛展小工具，與大會無關，不收費也沒有廣告。<br>
   展商名稱、介紹與作品圖皆來自<a href="https://illustrationtaipei.com/taichung/exhibitors" target="_blank" rel="noopener">台中國際插畫博覽會官網</a>（更新於 ${esc(window.UPDATED||"")}），
   作品著作權屬於各創作者；攤位圖依大會官方 GUIDEMAP 重新繪製。一切以現場與官方公告為準。<br>
+  本頁使用 Google Analytics 統計使用人數與功能點擊次數，不蒐集姓名等個人資料，你的收藏、金額和照片只存在自己的手機。<br>
   創作者或大會如不希望內容出現在這裡，請私訊 Threads <a href="https://www.threads.net/@hadoooog" target="_blank" rel="noopener">@hadoooog</a>，會盡快下架。</div>`;
 
 /* ---------- 口袋圖鑑：想先去哪自己選，按「前往」就開始導航 ---------- */
@@ -1203,6 +1224,7 @@ function onOrient(ev){
   if(COMP.on && COMP.offset != null) updateNeedle();
 }
 async function startCompass(){
+  track("compass_on");
   try{
     if(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
       const r = await DeviceOrientationEvent.requestPermission();      // iPhone 要使用者同意
@@ -1229,6 +1251,7 @@ function openCal(){
 }
 function doCal(name){
   const l = MAPD.lm.find(x => x.t === name); if(!l) return;
+  track("compass_calibrate", {landmark: name});
   if(COMP.heading == null){ toast("還讀不到方向，轉一下手機再試"); return; }
   const a0 = angleOf(posPoint(), [l.r[0] + l.r[2]/2, l.r[1] + l.r[3]/2]);
   COMP.offset = (COMP.heading - a0 + 360) % 360;
@@ -1246,6 +1269,7 @@ function setPos(code){
   if(st.tab === "map"){ repaintOverlay(); renderHUD(); renderBubble(); }
 }
 function arrive(){
+  track("nav_arrive");
   const code = NAV.tgt, e = BY_BOOTH[code], name = isP(code) ? PLACES[code].t : code;
   NAV.pos = code; NAV.tgt = ""; saveNav(); ROUTE = null;
   if(e && isFav(e.id) && !isDone(e.id)){ pocket[e.id].v = 1; save(); toast(`✓ 抵達 ${code}，已標記逛過`); }
@@ -1263,6 +1287,7 @@ function render(){
   ({explore:renderExplore, list:renderList, map:renderMap})[st.tab]();
 }
 function goTab(tab){
+  if(st.tab !== tab) track("tab_view", {tab});
   st.tab = tab;
   history.replaceState(history.state, "", "#" + tab);
   render(); scrollTo(0, 0);
@@ -1301,6 +1326,7 @@ function sheetHTML(e){
 }
 function openSheet(id){
   openId = id;
+  if(BY_ID[id]) track("view_booth", {booth: BY_ID[id].b, zone: BY_ID[id].zone});
   $("#sheetIn").innerHTML = sheetHTML(BY_ID[id]); fillMine(id);
   $("#sheet").scrollTop = 0;
   $("#scrim").classList.add("show"); $("#sheet").classList.add("show");
@@ -1339,6 +1365,7 @@ document.addEventListener("click", ev => {
   }
   if(t.dataset.go){   // 前往：設成目的地，切到地圖畫路線
     const code = t.dataset.go;
+    track("nav_start", {target: isP(code) ? PLACES[code].t : code, kind: isP(code) ? "place" : "booth"});
     leaveSheetThen(() => {
       SEL = ""; setTarget(code);
       if(st.tab !== "map"){ mp.needFit = true; goTab("map"); }
@@ -1372,6 +1399,7 @@ document.addEventListener("click", ev => {
   }
   if(t.dataset.fav){
     toggleFav(t.dataset.fav); refresh();
+    { const e = BY_ID[t.dataset.fav]; track(isFav(t.dataset.fav) ? "fav_add" : "fav_remove", {booth: e.b, zone: e.zone}); }
     toast(isFav(t.dataset.fav) ? "♥ 已加入口袋圖鑑" : "已移出口袋圖鑑"); return;
   }
   if(t.dataset.done){ toggleDone(t.dataset.done); refresh(); return; }
@@ -1396,6 +1424,7 @@ document.addEventListener("click", ev => {
   if(t.id === "wipeAll"){ wipe(true); return; }
   if(t.id === "wipeX"){ $("#wipe").hidden = true; return; }
   if(t.id === "shareTxt"){ shareText(); return; }
+  if(t.id === "iabCopy"){ track("inapp_action", {action: "copy"}); }
   if(t.id === "iabCopy"){ copyText(SITE, "已複製網址，貼到 " + BROWSER + " 打開"); return; }
   if(t.id === "iabX"){ sessionStorage.setItem("itc26-iab-x", "1"); $("#iab").hidden = true; return; }
   if(t.id === "clr"){ $("#q").value = ""; st.q = ""; $("#clr").hidden = true; render(); return; }
@@ -1413,6 +1442,7 @@ function openWipe(){
   $("#wipe").hidden = false;
 }
 async function wipe(all){
+  track("wipe_list", {mode: all ? "all" : "fav_only"});
   for(const id of Object.keys(pocket)){
     if(!all && hasSpend(id)){ pocket[id].f = 0; continue; }          // 只清收藏：有消費紀錄的留著，變成「沒收藏」
     for(const k of pocket[id].ph || []) await idbDel(k).catch(() => {});
@@ -1459,6 +1489,7 @@ function showIAB(){
     <div class="iab-b"><a class="btn pri" href="${esc(open)}">用 ${BROWSER} 開啟</a>
       <button class="btn" id="iabCopy">複製網址</button><button class="btn" id="iabX">先不用</button></div></div>`;
   box.hidden = false;
+  track("inapp_banner", {app: IAB});
 }
 function copyText(txt, ok){
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
@@ -1491,10 +1522,10 @@ function listText(){
 async function shareText(){
   const txt = listText();
   if(navigator.share){
-    try{ await navigator.share({title: "我的台中國際插畫博覽會口袋圖鑑", text: txt}); return; }
+    try{ await navigator.share({title: "我的台中國際插畫博覽會口袋圖鑑", text: txt}); track("share_text", {method: "share"}); return; }
     catch(err){ if(err.name === "AbortError") return; }      // 使用者自己按取消就不做事
   }
-  copyText(txt, "已複製，可以貼到 LINE 或備忘錄了");
+  copyText(txt, "已複製，可以貼到 LINE 或備忘錄了"); track("share_text", {method: "copy"});
 }
 
 /* ============================================================
@@ -1697,6 +1728,7 @@ async function exportPDF(){
     const r = await makePDF(t => { const el = $("#pdfProg"); if(el) el.textContent = t; });
     if(PDF && PDF.url) URL.revokeObjectURL(PDF.url);
     PDF = {file: new File([r.blob], PDF_NAME, {type: "application/pdf"}), url: URL.createObjectURL(r.blob)};
+    track("export_pdf", {pages: r.pages, items: Object.keys(pocket).length});
     const canShare = navigator.canShare && navigator.canShare({files: [PDF.file]});
     const kb = Math.max(1, Math.round(r.blob.size / 1024));
     const hint = IS_IOS ? "iPhone：按「分享／存到手機」→「儲存到檔案」，之後在「檔案」App 打開；也可以直接傳到 LINE。"
@@ -1713,9 +1745,15 @@ async function exportPDF(){
   }
 }
 async function sharePDF(){
-  try{ await navigator.share({files: [PDF.file], title: "我的台中國際插畫博覽會口袋圖鑑"}); }
+  try{ await navigator.share({files: [PDF.file], title: "我的台中國際插畫博覽會口袋圖鑑"}); track("pdf_save", {method: "share"}); }
   catch(err){ if(err.name !== "AbortError") toast("分享沒成功，改按「下載 PDF」試試"); }
 }
+
+/* <a> 連結類的按鈕另外記：下載 PDF、用瀏覽器開啟 */
+document.addEventListener("click", ev => {
+  if(ev.target.closest("#pdfDl")) track("pdf_save", {method: "download"});
+  else if(ev.target.closest("#iab a")) track("inapp_action", {action: "open_browser"});
+}, true);
 
 /* 啟動 */
 const h0 = location.hash.slice(1);
