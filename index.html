@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>台中插畫展 口袋名單｜2026 非官方逛展小幫手</title>
-<meta name="description" content="2026 台中國際插畫博覽會（12/24–12/27 臺中國際會展中心）非官方逛展小幫手：455 攤搜尋、收藏口袋名單、互動攤位圖、走道導航與指南針。">
+<title>台中插畫展 口袋圖鑑｜2026 非官方逛展小幫手</title>
+<meta name="description" content="2026 台中國際插畫博覽會（12/24–12/27 臺中國際會展中心）非官方逛展小幫手：455 攤搜尋、收藏口袋圖鑑、互動攤位圖、走道導航與指南針。">
 <meta name="theme-color" content="#e8ebe8">
 <!-- 先不讓 Google 收錄：正式公開分享時再刪掉這行 -->
 <meta name="robots" content="noindex,nofollow">
@@ -94,7 +94,7 @@ main{padding:12px 0 calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
 .go{flex:none;padding:8px 12px;border-radius:999px;background:var(--main);color:#fff;font-weight:800;font-size:13.5px;white-space:nowrap}
 .go.on{background:var(--ink)}
 
-/* ---------- 口袋名單 ---------- */
+/* ---------- 口袋圖鑑 ---------- */
 .sum{background:#fff;border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
 .sum .total{font-size:14px;color:var(--ink-2);margin:0 2px 10px}
 .sum .total b{font-size:24px;margin-left:4px}
@@ -378,7 +378,7 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 <header>
   <div class="stripe"></div>
   <div class="wrap">
-    <div class="head"><h1>台中插畫展 口袋名單</h1><small>2026・非官方</small></div>
+    <div class="head"><h1>台中插畫展 口袋圖鑑</h1><small>2026・非官方</small></div>
     <div class="search" id="searchBox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="搜尋品牌名稱或攤位號" autocomplete="off">
@@ -392,7 +392,7 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 
 <nav aria-label="主選單"><div class="wrap">
   <button class="tab" data-tab="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>探索</button>
-  <button class="tab" data-tab="list"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>口袋名單<b class="badge" id="badge" hidden>0</b></button>
+  <button class="tab" data-tab="list"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>口袋圖鑑<b class="badge" id="badge" hidden>0</b></button>
   <button class="tab" data-tab="map"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>攤位圖</button>
 </div></nav>
 
@@ -750,7 +750,7 @@ function cardHTML(e, mode, extra = ""){
       <div class="meta"><span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}${extra}${list && pocket[e.id] && pocket[e.id].m ? `<span class="mtag">${money(pocket[e.id].m)}</span>` : ""}${list && pocket[e.id] && pocket[e.id].ph ? `<span>📷${pocket[e.id].ph.length}</span>` : ""}</div></div>
     ${list && !done && CELLS[e.b]
       ? `<button class="go${tg?" on":""}" data-go="${e.b}">${tg ? "導航中" : "前往"}</button>`
-      : `<button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋名單">${HEART_SVG}</button>`}
+      : `<button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋圖鑑">${HEART_SVG}</button>`}
   </div>`;
 }
 
@@ -761,18 +761,18 @@ function renderExplore(){
     (!st.country || (st.country === "other" ? !["TW","KR","HK","JP","TH"].includes(e.c) : e.c === st.country)) &&
     (!st.type || e.t === st.type));
   $("#view").innerHTML =
-    `<p class="count">共 ${list.length} 攤${list.length===EX.length?"":`（全部 ${EX.length} 攤）`}・點卡片看作品，按 ♥ 加入口袋名單</p>` +
+    `<p class="count">共 ${list.length} 攤${list.length===EX.length?"":`（全部 ${EX.length} 攤）`}・點卡片看作品，按 ♥ 加入口袋圖鑑</p>` +
     (list.length ? `<div class="list">${list.map(e => cardHTML(e,"explore")).join("")}</div>`
                  : `<div class="empty"><div class="big">🔍</div>找不到符合的攤位，換個關鍵字試試</div>`) +
     ABOUT();
 }
-/* 頁尾聲明：非官方、非營利、資料來源、下架聯絡方式（探索、口袋名單、攤位圖都會出現） */
+/* 頁尾聲明：非官方、非營利、資料來源、下架聯絡方式（探索、口袋圖鑑、攤位圖都會出現） */
 const ABOUT = () => `<div class="about">本頁是個人製作的<b>非官方、非營利</b>逛展小工具，與大會無關，不收費也沒有廣告。<br>
   展商名稱、介紹與作品圖皆來自<a href="https://illustrationtaipei.com/taichung/exhibitors" target="_blank" rel="noopener">台中國際插畫博覽會官網</a>（更新於 ${esc(window.UPDATED||"")}），
   作品著作權屬於各創作者；攤位圖依大會官方 GUIDEMAP 重新繪製。一切以現場與官方公告為準。<br>
   創作者或大會如不希望內容出現在這裡，請私訊 Threads <a href="https://www.threads.net/@hadoooog" target="_blank" rel="noopener">@hadoooog</a>，會盡快下架。</div>`;
 
-/* ---------- 口袋名單：想先去哪自己選，按「前往」就開始導航 ---------- */
+/* ---------- 口袋圖鑑：想先去哪自己選，按「前往」就開始導航 ---------- */
 function sortedTodo(){
   const todo = EX.filter(e => isFav(e.id) && !isDone(e.id));
   if(st.sort === "near") todo.sort((a, b) => straight(a.b) - straight(b.b));
@@ -783,7 +783,7 @@ function renderList(){
   const all = EX.filter(e => isFav(e.id));
   const spentOnly = EX.filter(e => !isFav(e.id) && hasSpend(e.id));
   if(!all.length && !spentOnly.length){
-    $("#view").innerHTML = `<div class="empty"><div class="big">💌</div>口袋名單還是空的<br>到「探索」按 ♥ 收藏想去的攤位</div>`;
+    $("#view").innerHTML = `<div class="empty"><div class="big">💌</div>口袋圖鑑還是空的<br>到「探索」按 ♥ 收藏想去的攤位</div>`;
     return;
   }
   const doneAll = all.filter(e => isDone(e.id));
@@ -1354,7 +1354,7 @@ document.addEventListener("click", ev => {
   }
   if(t.dataset.fav){
     toggleFav(t.dataset.fav); refresh();
-    toast(isFav(t.dataset.fav) ? "♥ 已加入口袋名單" : "已移出口袋名單"); return;
+    toast(isFav(t.dataset.fav) ? "♥ 已加入口袋圖鑑" : "已移出口袋圖鑑"); return;
   }
   if(t.dataset.done){ toggleDone(t.dataset.done); refresh(); return; }
   if(t.dataset.spend){ openSpend(t.dataset.spend); return; }
@@ -1442,14 +1442,14 @@ function listText(){
   const nt = e => pocket[e.id] && pocket[e.id].note ? `\n　買了：${pocket[e.id].note.replace(/\s+/g, " ")}` : "";
   const url = e => `\n　${e.ig || e.fb || e.web || officialURL(e)}`;
   const total = spentTotal();
-  return "🎨 我的 2026 台中插畫展口袋名單\n" +
+  return "🎨 我的 2026 台中插畫展口袋圖鑑\n" +
     exportGroups().map(g => `\n—— ${g.t} ——\n` + g.list.map(e => `${isDone(e.id) ? "✓" : "・"} ${e.b}　${e.n}${m(e)}${nt(e)}${url(e)}`).join("\n")).join("\n") +
     (total ? `\n\n共花 ${money(total)}` : "") + `\n\n（非官方逛展小幫手 ${SITE}）`;
 }
 async function shareText(){
   const txt = listText();
   if(navigator.share){
-    try{ await navigator.share({title: "我的台中插畫展口袋名單", text: txt}); return; }
+    try{ await navigator.share({title: "我的台中插畫展口袋圖鑑", text: txt}); return; }
     catch(err){ if(err.name === "AbortError") return; }      // 使用者自己按取消就不做事
   }
   copyText(txt, "已複製，可以貼到 LINE 或備忘錄了");
@@ -1616,13 +1616,13 @@ async function makePDF(progress){
     }
     ctx.restore();
     if(i === 0){
-      ctx.font = f(800, 20); ctx.fillStyle = C.ink; ctx.fillText("我的台中插畫展口袋名單", M, M + 18);
+      ctx.font = f(800, 20); ctx.fillStyle = C.ink; ctx.fillText("我的台中插畫展口袋圖鑑", M, M + 18);
       ctx.font = f(400, 10); ctx.fillStyle = C.ink3; ctx.fillText("2026 台中國際插畫博覽會・12/24（四）– 12/27（日）・臺中國際會展中心", M, M + 38);
       ctx.font = f(700, 11); ctx.fillStyle = C.ink2;
       ctx.fillText(`收藏 ${fav.length} 攤・已逛 ${fav.filter(e => isDone(e.id)).length} 攤${total ? `・共花 ${money(total)}` : ""}・匯出於 ${d}`, M, M + 58);
       ctx.font = f(400, 9.5); ctx.fillStyle = C.ink3; ctx.fillText("藍色的 Instagram ↗、Facebook ↗、網站 ↗ 都可以直接點開。", M, M + 74);
     } else {
-      ctx.font = f(700, 10); ctx.fillStyle = C.ink3; ctx.fillText("我的台中插畫展口袋名單（續）", M, M + 6);
+      ctx.font = f(700, 10); ctx.fillStyle = C.ink3; ctx.fillText("我的台中插畫展口袋圖鑑（續）", M, M + 6);
     }
     ctx.font = f(400, 8.5); ctx.fillStyle = C.ink3;
     const foot = fitText(ctx, `非官方逛展小幫手・資料來源：台中國際插畫博覽會官網・${SITE.replace(/^https?:\/\//, "")}`, W - M * 2 - 44);
@@ -1639,7 +1639,7 @@ async function makePDF(progress){
     doc.addImage(p.cv.toDataURL("image/jpeg", .86), "JPEG", 0, 0, W, H, undefined, "FAST");
     for(const [x, yy, w, h, url] of p.links) doc.link(x, yy, w, h, {url});
   });
-  doc.setProperties({title: "我的台中插畫展口袋名單", creator: "台中插畫展 口袋名單（非官方）"});
+  doc.setProperties({title: "我的台中插畫展口袋圖鑑", creator: "台中插畫展 口袋圖鑑（非官方）"});
   urls.forEach(u => URL.revokeObjectURL(u));
   return {blob: doc.output("blob"), pages: pages.length};
 }
@@ -1647,7 +1647,7 @@ async function makePDF(progress){
 /* 匯出視窗：產生 PDF 要幾秒，做好後再讓使用者按「分享／下載」
    （手機規定「分享」一定要是使用者剛按下去的動作，所以不能做好就自動跳出） */
 let PDF = null;
-const PDF_NAME = "台中插畫展口袋名單.pdf";
+const PDF_NAME = "台中插畫展口袋圖鑑.pdf";
 async function exportPDF(){
   const box = $("#pdfIn"); $("#pdfm").hidden = false;
   box.innerHTML = `<h3>正在做 PDF…</h3><p id="pdfProg">準備中</p><p class="hint">大頭貼和照片比較多的話要等幾秒。</p>`;
@@ -1671,7 +1671,7 @@ async function exportPDF(){
   }
 }
 async function sharePDF(){
-  try{ await navigator.share({files: [PDF.file], title: "我的台中插畫展口袋名單"}); }
+  try{ await navigator.share({files: [PDF.file], title: "我的台中插畫展口袋圖鑑"}); }
   catch(err){ if(err.name !== "AbortError") toast("分享沒成功，改按「下載 PDF」試試"); }
 }
 
