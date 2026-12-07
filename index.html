@@ -1412,7 +1412,7 @@ function showIAB(){
   const open = IS_AND ? `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`
              : IAB === "LINE" ? SITE + "?openExternalBrowser=1"
              : "x-safari-" + SITE;
-  box.innerHTML = `<div class="wrap"><div class="iab-t"><b>⚠️ 你正在 ${IAB} 裡面開這個網頁</b>
+  box.innerHTML = `<div class="wrap"><div class="iab-t"><b>⚠️ 你現在是在 App 裡面開這個網頁</b>
       收藏可能會不見，PDF 也可能存不下來。建議改用 ${BROWSER} 開啟：${how}</div>
     <div class="iab-b"><a class="btn pri" href="${esc(open)}">用 ${BROWSER} 開啟</a>
       <button class="btn" id="iabCopy">複製網址</button><button class="btn" id="iabX">先不用</button></div></div>`;
@@ -1661,7 +1661,7 @@ async function exportPDF(){
                : IS_AND ? "安卓：按「分享／存到手機」可以傳到 LINE 或存到雲端硬碟；按「下載」會存到「下載」資料夾。"
                : "電腦：按「下載 PDF」就會存到下載資料夾。";
     box.innerHTML = `<h3>PDF 做好了 🎉</h3><p>共 ${r.pages} 頁（${kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB"}）。展覽結束、網頁關掉以後也能打開，IG 連結點了就能追蹤創作者。</p>
-      ${IAB ? `<p class="warn">你現在在 ${IAB} 裡面，存檔可能沒反應；不行的話請先改用 ${BROWSER} 開這個網頁再匯出。</p>` : ""}
+      ${IAB ? `<p class="warn">你現在是在 App 裡面開網頁，存檔可能沒反應；不行的話請先改用 ${BROWSER} 開這個網頁再匯出。</p>` : ""}
       <div class="opts">${canShare ? `<button class="pri" id="pdfShare">分享／存到手機</button>` : ""}
         <a class="dl" id="pdfDl" href="${PDF.url}" download="${PDF_NAME}">下載 PDF</a></div>
       <p class="hint">${hint}</p><button class="cancel" id="pdfX">關閉</button>`;
