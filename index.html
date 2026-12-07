@@ -12,15 +12,17 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){ dataLayer.push(arguments); }
   gtag("js", new Date());
-  // 來源短碼 ?from=threads／ig／line／fb → 告訴 GA 這位訪客從哪裡來
-  // （不用 ?s=：GA 會把 s 當成「站內搜尋」多記一筆）
+  // 來源短碼 ?from=threads／ig／line／fb → 換成 GA 認得的 utm 來源標記
+  // （新版 GA 只看網址本身，所以直接改網址列；不用 ?s=，因為 GA 會把 s 當成「站內搜尋」）
   (function(){
-    var q = new URLSearchParams(location.search), s = (q.get("from") || q.get("s") || "").toLowerCase(), cfg = {};
+    var q = new URLSearchParams(location.search), s = (q.get("from") || q.get("s") || "").toLowerCase();
     var NAME = {threads: "threads", th: "threads", ig: "instagram", instagram: "instagram", line: "line", fb: "facebook", facebook: "facebook"};
     if(s && !q.get("utm_source")){
-      cfg.campaign_source = NAME[s] || s; cfg.campaign_medium = "social"; cfg.campaign_name = "itc2026";
+      q.delete("from"); q.delete("s");
+      q.set("utm_source", NAME[s] || s); q.set("utm_medium", "social"); q.set("utm_campaign", "itc2026");
+      history.replaceState(history.state, "", location.pathname + "?" + q.toString() + location.hash);
     }
-    gtag("config", "G-BMSF1GLFP3", cfg);
+    gtag("config", "G-BMSF1GLFP3");
   })();
 </script>
 <!-- 分享預覽卡片（Threads、LINE、FB、IG 貼連結時顯示的圖和標題） -->
