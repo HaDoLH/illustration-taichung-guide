@@ -12,13 +12,13 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){ dataLayer.push(arguments); }
   gtag("js", new Date());
-  // 短碼 ?s=threads／ig／line／fb → 換成 GA 看得懂的來源標記（網址列不變）
+  // 來源短碼 ?from=threads／ig／line／fb → 告訴 GA 這位訪客從哪裡來
+  // （不用 ?s=：GA 會把 s 當成「站內搜尋」多記一筆）
   (function(){
-    var q = new URLSearchParams(location.search), s = (q.get("s") || "").toLowerCase(), cfg = {};
+    var q = new URLSearchParams(location.search), s = (q.get("from") || q.get("s") || "").toLowerCase(), cfg = {};
     var NAME = {threads: "threads", th: "threads", ig: "instagram", instagram: "instagram", line: "line", fb: "facebook", facebook: "facebook"};
     if(s && !q.get("utm_source")){
-      cfg.page_location = location.origin + location.pathname + "?utm_source=" + encodeURIComponent(NAME[s] || s) +
-        "&utm_medium=social&utm_campaign=itc2026" + location.hash;
+      cfg.campaign_source = NAME[s] || s; cfg.campaign_medium = "social"; cfg.campaign_name = "itc2026";
     }
     gtag("config", "G-BMSF1GLFP3", cfg);
   })();
