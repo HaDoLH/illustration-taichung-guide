@@ -135,8 +135,9 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 .where .grow{flex:1;line-height:1.35}
 .where small{display:block;opacity:.85;font-size:12.5px}
 .mapgo{background:#fff;color:var(--main-ink);border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px;white-space:nowrap}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.act{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:700}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.act{display:flex;align-items:center;justify-content:center;gap:4px;padding:11px 4px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.act.spend.on{background:#fff6df;border-color:var(--mustard);color:#8a5a00}
 .act.fav.on{background:var(--heart-soft);border-color:var(--heart);color:var(--heart)}
 .act.vis.on{background:var(--done-soft);border-color:var(--done);color:var(--done)}
 .gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 12px;padding:0 16px;scrollbar-width:none;
@@ -153,6 +154,27 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 /* 作品圖下方的著作權標註 */
 .sheet .credit{font-size:11.5px;color:var(--ink-3);margin:-4px 0 4px}
 .sheet .credit a{color:var(--ink-2)}
+/* 「我買的」：詳情裡的消費紀錄 */
+.mine{background:#fff6df;border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.mine .mh{font-size:13px;font-weight:800;color:#8a5a00}
+.mine .mn{font-size:13.5px;color:var(--ink-2);white-space:pre-line;margin-top:2px}
+.phs{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.phs::-webkit-scrollbar{display:none}
+.ph{position:relative;flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .del{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:22px;text-align:center}
+.phadd{flex:none;width:72px;height:72px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;text-align:center;line-height:1.3}
+/* 記帳視窗 */
+.spend label.f{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin:10px 0 4px}
+.spend .money{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.spend .money span{font-weight:800;color:var(--ink-3)}
+.spend input[type=text],.spend textarea{font:inherit;font-size:16px;border:0;outline:none;width:100%;padding:10px 0;background:none}
+.spend textarea{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:64px}
+.spend .btns{display:flex;gap:8px;margin-top:14px}
+.spend .btns button{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);font-weight:700}
+.spend .btns .pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.spend .btns .danger{flex:0 0 auto;color:#c0392b}
+.mtag{font-weight:800;color:#8a5a00}
 /* 頁尾聲明 */
 .about{font-size:12px;color:var(--ink-3);line-height:1.75;margin-top:22px;padding-top:14px;border-top:1px dashed var(--line)}
 .about a{color:var(--main-ink);font-weight:700}
@@ -217,6 +239,18 @@ svg.only .cell:not(.fv) text{opacity:.25}
 /* 固定大小的圖示（收藏愛心、集章站、角色、旗子）：用 --k 反向縮放，地圖放多大都一樣大 */
 .mk{transform:translate(var(--x),var(--y)) scale(var(--k,1))}
 .badge-fav circle{fill:var(--heart);stroke:#fff;stroke-width:2}
+/* 收藏大頭貼圖釘 */
+.av .bg{fill:#fff}
+.av .tip{fill:var(--heart)}
+.av .ring{fill:none;stroke:var(--heart);stroke-width:3.2}
+.av .ring.solo{fill:var(--heart);stroke:#fff;stroke-width:2}
+.av image{pointer-events:none}
+.av.done image{filter:grayscale(1);opacity:.55}
+.av.done .ring{stroke:var(--done)}
+.av.done .ring.solo{fill:var(--done)}
+.av.done .tip{fill:var(--done)}
+.av .ok{fill:var(--done);stroke:#fff;stroke-width:1.5}
+.av{filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .badge-done circle{fill:var(--done);stroke:#fff;stroke-width:2}
 .mk text{font:800 10px var(--sans);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 /* 設施圖示（廁所、集章站、入口、場外設施） */
@@ -347,6 +381,7 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="wrap" id="sheetIn"></div></div>
 <div class="modal" id="cal" hidden><div class="box" id="calIn"></div></div>
+<div class="modal spend" id="spend" hidden><div class="box" id="spendIn"></div></div>
 <div class="toast" id="toast"></div>
 
 <!-- 展商資料（由 更新資料.py 產生） -->
@@ -406,7 +441,123 @@ for(const id in pocket) if(!BY_ID[id]) delete pocket[id];
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(pocket)) }catch(e){} updateBadge(); };
 const isFav = id => !!pocket[id];
 const isDone = id => !!(pocket[id] && pocket[id].v);
-function toggleFav(id){ isFav(id) ? delete pocket[id] : (pocket[id] = {v:0, t:Date.now()}); save(); }
+function toggleFav(id){
+  if(isFav(id)){
+    const pk = pocket[id];
+    // 有消費紀錄的收藏，移出前先問一下，並把照片一起清掉
+    if((pk.m || pk.note || (pk.ph && pk.ph.length)) && !confirm("這攤有消費紀錄，移出收藏會一併刪除金額和照片，確定嗎？")) return;
+    (pk.ph || []).forEach(k => idbDel(k).catch(() => {}));
+    delete pocket[id];
+  } else pocket[id] = {v:0, t:Date.now()};
+  save();
+}
+
+/* ============================================================
+   消費紀錄：金額、買了什麼存在 pocket 裡；照片存在手機瀏覽器的 IndexedDB（資料庫）
+   ============================================================ */
+let _db = null;
+function idb(){
+  return _db || (_db = new Promise((res, rej) => {
+    const r = indexedDB.open("itc26", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("photos");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+}
+async function idbOp(mode, fn){
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("photos", mode), rq = fn(tx.objectStore("photos"));
+    tx.oncomplete = () => res(rq.result); tx.onerror = () => rej(tx.error);
+  });
+}
+const idbGet = k => idbOp("readonly", s => s.get(k));
+const idbPut = (k, v) => idbOp("readwrite", s => s.put(v, k));
+const idbDel = k => idbOp("readwrite", s => s.delete(k));
+/* 照片壓縮：長邊縮到 1200px、存成 JPEG，一張約 100～200KB，手機才不會塞爆 */
+async function shrink(file){
+  const url = URL.createObjectURL(file);
+  try{
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, "image/jpeg", .8));
+  } finally { URL.revokeObjectURL(url); }
+}
+const money = n => "NT$ " + Number(n || 0).toLocaleString("en-US");
+const spentTotal = () => Object.values(pocket).reduce((s, p) => s + (p.m || 0), 0);
+
+/* 記帳視窗 */
+const SP = { id:"", list:[], removed:[] };     // list：[{key, url, blob(新加的才有)}]
+async function openSpend(id){
+  const e = BY_ID[id], pk = pocket[id] || {};
+  SP.id = id; SP.removed = [];
+  SP.list.forEach(p => URL.revokeObjectURL(p.url));
+  SP.list = [];
+  for(const key of pk.ph || []){
+    try{ const b = await idbGet(key); if(b) SP.list.push({key, url: URL.createObjectURL(b)}); }catch(err){}
+  }
+  $("#spendIn").innerHTML = `<h3>💰 在 ${e.b} 花了多少？</h3><p>${esc(e.n)}</p>
+    <label class="f">金額</label>
+    <div class="money"><span>NT$</span><input type="text" id="spAmt" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="${pk.m || ""}"></div>
+    <label class="f">買了什麼</label>
+    <textarea id="spNote" placeholder="例：貼紙×2、壓克力吊飾">${esc(pk.note || "")}</textarea>
+    <label class="f">商品照片（只存在這支手機）</label>
+    <div class="phs" id="spPhs"></div>
+    <input type="file" id="spFile" accept="image/*" multiple hidden>
+    <div class="btns">${pk.m || pk.note || (pk.ph && pk.ph.length) ? `<button class="danger" id="spDel">刪除</button>` : ""}
+      <button id="spCancel">取消</button><button class="pri" id="spSave">儲存</button></div>`;
+  paintSpendPhotos();
+  $("#spend").hidden = false;
+}
+function paintSpendPhotos(){
+  $("#spPhs").innerHTML = SP.list.map((p, i) => `<div class="ph"><img src="${p.url}" alt="商品照片"><button class="del" data-phdel="${i}" aria-label="刪除照片">×</button></div>`).join("") +
+    `<label class="phadd" for="spFile">＋<br>加照片</label>`;
+}
+document.addEventListener("change", async ev => {
+  if(ev.target.id !== "spFile") return;
+  const files = [...ev.target.files]; ev.target.value = "";
+  for(const f of files){
+    try{ const b = await shrink(f); SP.list.push({key: `${SP.id}:${Date.now()}:${Math.random().toString(36).slice(2,6)}`, url: URL.createObjectURL(b), blob: b}); }
+    catch(err){ toast("這張照片讀不到，換一張試試"); }
+  }
+  paintSpendPhotos();
+});
+async function saveSpend(){
+  const id = SP.id, amt = parseInt(($("#spAmt").value || "").replace(/[^\d]/g, ""), 10) || 0, note = $("#spNote").value.trim();
+  if(!pocket[id]) pocket[id] = {v:1, t:Date.now()};     // 有買東西＝去過了：自動收藏＋打勾
+  const pk = pocket[id];
+  if(amt || note || SP.list.length) pk.v = 1;
+  try{
+    for(const k of SP.removed) await idbDel(k);
+    for(const p of SP.list) if(p.blob) await idbPut(p.key, p.blob);
+  }catch(err){ toast("照片存不進去，手機空間可能不夠"); }
+  if(amt) pk.m = amt; else delete pk.m;
+  if(note) pk.note = note; else delete pk.note;
+  pk.ph = SP.list.map(p => p.key); if(!pk.ph.length) delete pk.ph;
+  save(); closeSpend(); refresh();
+  toast(amt ? `已記下 ${money(amt)}` : "已儲存");
+}
+async function clearSpend(){
+  if(!confirm("刪除這攤的金額、文字和照片？")) return;
+  const pk = pocket[SP.id];
+  if(pk){ for(const k of pk.ph || []) await idbDel(k).catch(() => {}); delete pk.m; delete pk.note; delete pk.ph; save(); }
+  closeSpend(); refresh(); toast("已刪除消費紀錄");
+}
+function closeSpend(){ $("#spend").hidden = true; SP.list.forEach(p => URL.revokeObjectURL(p.url)); SP.list = []; }
+/* 詳情抽屜裡的「我買的」：照片要從資料庫非同步讀出來 */
+let MINE_URLS = [];
+async function fillMine(id){
+  const box = $("#mine"); if(!box) return;
+  MINE_URLS.forEach(u => URL.revokeObjectURL(u)); MINE_URLS = [];
+  const keys = (pocket[id] && pocket[id].ph) || [];
+  const urls = [];
+  for(const k of keys){ try{ const b = await idbGet(k); if(b) urls.push(URL.createObjectURL(b)); }catch(err){} }
+  MINE_URLS = urls;
+  const ph = $("#minePhs");
+  if(ph && openId === id) ph.innerHTML = urls.map(u => `<a class="ph" href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="我買的"></a>`).join("");
+}
 function toggleDone(id){ if(!pocket[id]) pocket[id] = {v:0, t:Date.now()}; pocket[id].v = pocket[id].v ? 0 : 1; save(); }
 function updateBadge(){ const n = Object.keys(pocket).length; const b = $("#badge"); b.textContent = n; b.hidden = !n; }
 
@@ -577,7 +728,7 @@ function cardHTML(e, mode, extra = ""){
     ${list ? `<button class="chk${done?" on":""}" data-done="${e.id}" aria-label="逛過了"><span>${done?"✓":""}</span></button>` : ""}
     <img class="logo" loading="lazy" alt="" src="${img(e.logo,120)}">
     <div class="info"><div class="nm">${esc(e.n)}</div>
-      <div class="meta"><span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}${extra}</div></div>
+      <div class="meta"><span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}${extra}${list && pocket[e.id] && pocket[e.id].m ? `<span class="mtag">${money(pocket[e.id].m)}</span>` : ""}${list && pocket[e.id] && pocket[e.id].ph ? `<span>📷${pocket[e.id].ph.length}</span>` : ""}</div></div>
     ${list && !done && CELLS[e.b]
       ? `<button class="go${tg?" on":""}" data-go="${e.b}">${tg ? "導航中" : "前往"}</button>`
       : `<button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋名單">${HEART_SVG}</button>`}
@@ -618,7 +769,8 @@ function renderList(){
   const doneAll = all.filter(e => isDone(e.id));
   const todo = sortedTodo().filter(matchQ), done = doneAll.filter(matchQ);
   const sb = (k, t) => `<button class="chip${st.sort===k?" on":""}" data-sort="${k}">${t}</button>`;
-  let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneAll.length}</b> 攤</div>
+  const total = spentTotal();
+  let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneAll.length}</b> 攤${total ? `<br>共花 <b class="mtag">${money(total)}</b>` : ""}</div>
     <button class="btn${st.hideDone?" pri":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button>
     <button class="btn" id="copy">複製清單</button></div>
     <div class="sortbar">排序 ${sb("near", NAV.pos ? "離我最近" : "離入口最近")}${sb("zone","依攤位號")}${sb("new","最新收藏")}</div>`;
@@ -629,7 +781,8 @@ function renderList(){
   if(done.length && !st.hideDone) html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, "list")).join("");
   if(!todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
   html += `<p class="note">「前往」會切到攤位圖，畫出沿著走道的路線。到了按「我到了」，那攤會自動打勾，再挑下一攤。<br>
-    ⚠️ 收藏只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。</p>` + ABOUT();
+    ⚠️ 收藏、消費紀錄和照片只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。
+    iPhone 的 Safari 如果 7 天沒打開這個網頁，資料可能會被系統清掉，建議「加入主畫面」使用，或另外截圖保存。</p>` + ABOUT();
   $("#view").innerHTML = html;
 }
 
@@ -713,19 +866,29 @@ const ICON = {
 };
 const mk = (p, inner, cls) => `<g class="mk ${cls}" style="--x:${p[0].toFixed(1)}px;--y:${p[1].toFixed(1)}px">${inner}</g>`;
 /* 疊在地圖上的東西：收藏愛心、集章站、路線、角色、旗子、被點起來的攤位 */
-function overlaySVG(){
+/* 收藏的大頭貼圖釘：尖端指在攤位中心，上面是創作者 Logo；逛過的變灰、外框變綠 */
+const AV_Y = -28;   // 大頭貼圓心在尖端上方幾 px（螢幕像素）
+function avatarSVG(){
   let s = "";
   for(const e of EX){
-    if(!isFav(e.id) || !CELLS[e.b]) continue;
-    const [x, y, w] = CELLS[e.b];
-    s += isDone(e.id) ? mk([x + w - 4, y + 4], `<circle r="7.5"/><text>✓</text>`, "badge-done")
-                      : mk([x + w - 4, y + 4], `<circle r="7.5"/><text>♥</text>`, "badge-fav");
+    if(!isFav(e.id) || !CELLS[e.b] || e.b === SEL) continue;
+    const done = isDone(e.id);
+    s += mk(cen(e.b), e.logo
+      ? `<path class="tip" d="M-6 ${AV_Y + 13}L0 0L6 ${AV_Y + 13}z"/><circle class="bg" cy="${AV_Y}" r="17"/>` +
+        `<image href="${img(e.logo, 80)}" x="-15" y="${AV_Y - 15}" width="30" height="30" clip-path="url(#avc)" preserveAspectRatio="xMidYMid slice"/>` +
+        `<circle class="ring" cy="${AV_Y}" r="16"/>` + (done ? `<circle class="ok" cx="12" cy="${AV_Y + 12}" r="6.5"/><text x="12" y="${AV_Y + 12}">✓</text>` : "")
+      : `<circle class="ring solo" r="9"/><text>${done ? "✓" : "♥"}</text>`, `av${done ? " done" : ""}`);
   }
+  return s;
+}
+function overlaySVG(){
+  let s = "";
   if(ROUTE){
     const pts = ROUTE.pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
     s += `<polyline class="navpath-bg" points="${pts}"/><polyline class="navpath" points="${pts}"/>`;
     s += mk(cen(NAV.tgt), `<circle class="ring" r="18"/><line class="pole" x1="0" y1="0" x2="0" y2="-34"/><path class="cloth" d="M0 -34h20l-6 7 6 7h-20z"/>`, "flag");
   }
+  s += avatarSVG();   // 收藏的大頭貼（在角色下面、被點起來的攤位下面）
   // 角色：在「我在這」的攤位門口；有目的地時，頭上的小箭頭指向下一段路
   const pp = ROUTE ? ROUTE.pts[0] : (NAV.pos ? ptDoor(NAV.pos) : null);
   if(pp){
@@ -771,6 +934,7 @@ function renderMap(){
       <button class="zb" data-zoom="fit" aria-label="看全圖">⤢</button></div>
     <div class="mapbox" id="mapbox"><div class="mapin" id="mapin">
       <svg id="mapsvg" width="${MAPD.w}" height="${H}" viewBox="0 ${Y0} ${MAPD.w} ${H}" class="${st.only?"only":""}">
+        <defs><clipPath id="avc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
         <g id="Lbase">${baseSVG()}</g><g id="Lover">${overlaySVG()}</g></svg></div>
       <div id="bubble" class="bubble" hidden></div>
       <div class="hud" id="hud"></div></div>
@@ -875,6 +1039,14 @@ function bindMap(){
 /* 輕點：先看有沒有點到圖示（廁所、集章站…），再看攤位格子，最後看地標區塊 */
 function tapAt(px, py){
   const [x, y] = toMap(px, py);
+  // 收藏的大頭貼最優先（它浮在攤位上方，點大頭貼＝選那一攤）
+  let fav = "", fd = 22;
+  for(const e of EX){
+    if(!isFav(e.id) || !CELLS[e.b] || e.b === SEL) continue;
+    const c = cen(e.b), [sx, sy] = toScreen(c[0], c[1]), d = Math.hypot(sx - px, sy + (e.logo ? AV_Y : 0) - py);
+    if(d < fd){ fd = d; fav = e.b; }
+  }
+  if(fav){ select(fav); return; }
   let best = "", bd = 26;                                   // 圖示：手指 26px 內都算點到
   for(const p of MAPD.places){
     if(!p.p) continue;
@@ -1059,7 +1231,7 @@ function goTab(tab){
    ============================================================ */
 let openId = null;
 function sheetHTML(e){
-  const fav = isFav(e.id), done = isDone(e.id), onMap = !!CELLS[e.b];
+  const fav = isFav(e.id), done = isDone(e.id), onMap = !!CELLS[e.b], pk = pocket[e.id] || {};
   const link = (u, t) => u ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : "";
   return `<div class="grab"></div>
     <div class="top"><img alt="" src="${img(e.logo,160)}"><div><h2>${esc(e.n)}</h2>
@@ -1071,7 +1243,10 @@ function sheetHTML(e){
     <div class="acts">
       <button class="act fav${fav?" on":""}" data-fav="${e.id}">${fav?"♥ 已收藏":"♡ 加入口袋"}</button>
       <button class="act vis${done?" on":""}" data-done="${e.id}">${done?"✓ 逛過了":"□ 標記逛過"}</button>
+      <button class="act spend${pk.m||pk.note||(pk.ph&&pk.ph.length)?" on":""}" data-spend="${e.id}">${pk.m ? money(pk.m) : "$ 花了多少"}</button>
     </div>
+    ${pk.m || pk.note || (pk.ph && pk.ph.length) ? `<div class="mine"><div class="mh">🛍 我買的${pk.m ? `・${money(pk.m)}` : ""}</div>
+      ${pk.note ? `<div class="mn">${esc(pk.note)}</div>` : ""}${pk.ph && pk.ph.length ? `<div class="phs" id="minePhs"></div>` : ""}<span id="mine"></span></div>` : ""}
     ${e.img.length ? `<div class="gal">
       <button class="arw l" data-gal="-1" aria-label="上一張" hidden>‹</button>
       <div class="gallery">${e.img.map(p => `<img loading="lazy" alt="作品" src="${img(p,500,"contain")}">`).join("")}</div>
@@ -1084,7 +1259,7 @@ function sheetHTML(e){
 }
 function openSheet(id){
   openId = id;
-  $("#sheetIn").innerHTML = sheetHTML(BY_ID[id]);
+  $("#sheetIn").innerHTML = sheetHTML(BY_ID[id]); fillMine(id);
   $("#sheet").scrollTop = 0;
   $("#scrim").classList.add("show"); $("#sheet").classList.add("show");
   history.pushState({sheet:1}, "");      // 讓手機的「返回鍵」可以關掉抽屜，而不是離開網頁
@@ -1113,7 +1288,7 @@ document.addEventListener("scroll", ev => {   // 作品圖捲到底時藏起那�
    ============================================================ */
 function leaveSheetThen(fn){ if(openId){ afterClose = fn; closeSheet(); } else fn(); }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
+  const t = ev.target.closest("[data-spend],[data-phdel],#spSave,#spCancel,#spDel,[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
   if(!t) return;
   if(t.dataset.gal){
     const g = t.parentElement.querySelector(".gallery");
@@ -1158,6 +1333,11 @@ document.addEventListener("click", ev => {
     toast(isFav(t.dataset.fav) ? "♥ 已加入口袋名單" : "已移出口袋名單"); return;
   }
   if(t.dataset.done){ toggleDone(t.dataset.done); refresh(); return; }
+  if(t.dataset.spend){ openSpend(t.dataset.spend); return; }
+  if(t.dataset.phdel){ const p = SP.list.splice(+t.dataset.phdel, 1)[0]; if(p){ if(!p.blob) SP.removed.push(p.key); URL.revokeObjectURL(p.url); } paintSpendPhotos(); return; }
+  if(t.id === "spSave"){ saveSpend(); return; }
+  if(t.id === "spCancel"){ closeSpend(); return; }
+  if(t.id === "spDel"){ clearSpend(); return; }
   if(t.dataset.close !== undefined || t.id === "scrim"){ closeSheet(); return; }
   if(t.dataset.more !== undefined){ t.classList.toggle("open"); return; }
   if(t.dataset.open){ openSheet(t.dataset.open); return; }
@@ -1174,7 +1354,7 @@ document.addEventListener("click", ev => {
 function refresh(){
   if(st.tab === "map"){ repaintOverlay(); renderBubble(); renderHUD(); }
   else { const y = scrollY; render(); scrollTo(0, y); }
-  if(openId){ const s = $("#sheet").scrollTop; $("#sheetIn").innerHTML = sheetHTML(BY_ID[openId]); $("#sheet").scrollTop = s; }
+  if(openId){ const s = $("#sheet").scrollTop; $("#sheetIn").innerHTML = sheetHTML(BY_ID[openId]); fillMine(openId); $("#sheet").scrollTop = s; }
 }
 $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); $("#clr").hidden = !st.q; render(); });
 window.addEventListener("resize", () => { if(st.tab === "map" && MAPD && mp.s){ clampView(); applyView(); } });
@@ -1182,8 +1362,12 @@ window.addEventListener("resize", () => { if(st.tab === "map" && MAPD && mp.s){ 
 /* 複製清單：方便貼到 LINE 給朋友，也當作備份 */
 function copyList(){
   const todo = sortedTodo(), done = EX.filter(e => isFav(e.id) && isDone(e.id));
-  const txt = "🎨 2026 台中插畫展 口袋名單\n" + todo.map(e => `・${e.b}　${e.n}`).join("\n") +
-    (done.length ? "\n—— 已逛過 ——\n" + done.map(e => `✓ ${e.b}　${e.n}`).join("\n") : "");
+  const m = e => pocket[e.id] && pocket[e.id].m ? `　${money(pocket[e.id].m)}` : "";
+  const nt = e => pocket[e.id] && pocket[e.id].note ? `（${pocket[e.id].note.replace(/\s+/g, " ")}）` : "";
+  const total = spentTotal();
+  const txt = "🎨 2026 台中插畫展 口袋名單\n" + todo.map(e => `・${e.b}　${e.n}${m(e)}`).join("\n") +
+    (done.length ? "\n—— 已逛過 ——\n" + done.map(e => `✓ ${e.b}　${e.n}${m(e)}${nt(e)}`).join("\n") : "") +
+    (total ? `\n—— 共花 ${money(total)} ——` : "");
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
     .then(() => toast("已複製，可以貼到 LINE 了"))
     .catch(() => { prompt("請手動複製：", txt); });
