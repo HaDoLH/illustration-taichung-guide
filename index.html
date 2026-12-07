@@ -345,6 +345,20 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--ink-2);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
 
+/* App 內建瀏覽器提示列（芥末黃底，醒目但不刺眼） */
+.iab{background:#fff4d6;border-bottom:1.5px solid var(--mustard);padding:10px 0 10px;padding-top:calc(10px + env(safe-area-inset-top))}
+.iab[hidden]{display:none}
+.iab-t{font-size:13px;line-height:1.55;color:var(--ink-2)}
+.iab-t b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.iab-b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.iab-b .btn{text-decoration:none;font-weight:700}
+.btn.on{background:var(--ink-2);border-color:var(--ink-2);color:#fff}
+/* PDF 匯出視窗 */
+.pdfm .opts .pri{background:var(--ink);border-color:var(--ink);color:#fff;text-align:center}
+.pdfm .dl{display:block;padding:11px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;text-align:center;text-decoration:none}
+.pdfm .hint{font-size:12.5px;color:var(--ink-3);margin:10px 0 0}
+.pdfm .warn{background:#fff4d6;border-radius:10px;padding:8px 10px;font-size:12.5px}
+
 /* 小提示（例如「已複製」） */
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
   background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;z-index:80;pointer-events:none;white-space:nowrap}
@@ -357,6 +371,7 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 
 <noscript><div class="wrap" style="padding:20px">這是 2026 台中國際插畫博覽會的非官方逛展小幫手，需要開啟 JavaScript 才能使用。</div></noscript>
 
+<div class="iab" id="iab" hidden></div>
 <header>
   <div class="stripe"></div>
   <div class="wrap">
@@ -382,6 +397,7 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="wrap" id="sheetIn"></div></div>
 <div class="modal" id="cal" hidden><div class="box" id="calIn"></div></div>
 <div class="modal spend" id="spend" hidden><div class="box" id="spendIn"></div></div>
+<div class="modal pdfm" id="pdfm" hidden><div class="box" id="pdfIn"></div></div>
 <div class="toast" id="toast"></div>
 
 <!-- 展商資料（由 更新資料.py 產生） -->
@@ -772,8 +788,9 @@ function renderList(){
   const sb = (k, t) => `<button class="chip${st.sort===k?" on":""}" data-sort="${k}">${t}</button>`;
   const total = spentTotal();
   let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneAll.length}</b> 攤${total ? `<br>共花 <b class="mtag">${money(total)}</b>` : ""}</div>
-    <button class="btn${st.hideDone?" pri":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button>
-    <button class="btn" id="copy">複製清單</button></div>
+    <button class="btn${st.hideDone?" on":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button>
+    <button class="btn pri" id="pdf">匯出 PDF</button>
+    <button class="btn" id="shareTxt">分享文字</button></div>
     <div class="sortbar">排序 ${sb("near", NAV.pos ? "離我最近" : "離入口最近")}${sb("zone","依攤位號")}${sb("new","最新收藏")}</div>`;
   if(todo.length){
     html += `<div class="grp">還沒逛・想先去哪就按「前往」</div>` +
@@ -783,7 +800,8 @@ function renderList(){
   if(spentOnly.length) html += `<div class="grp">🛍 有消費紀錄・沒收藏</div>` + spentOnly.filter(matchQ).map(e => cardHTML(e, "list")).join("");
   if(all.length && !todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
   html += `<p class="note">「前往」會切到攤位圖，畫出沿著走道的路線。到了按「我到了」，那攤會自動打勾，再挑下一攤。<br>
-    ⚠️ 收藏、消費紀錄和照片只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。
+    📅 這個網頁預計開放到 12/31。展後想慢慢認識創作者，記得先按「匯出 PDF」存起來，裡面的 IG 連結可以直接點。<br>
+    ⚠️ 收藏、消費紀錄和照片只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先匯出 PDF 或「分享文字」備份。
     iPhone 的 Safari 如果 7 天沒打開這個網頁，資料可能會被系統清掉，建議「加入主畫面」使用，或另外截圖保存。</p>` + ABOUT();
   $("#view").innerHTML = html;
 }
@@ -1290,7 +1308,7 @@ document.addEventListener("scroll", ev => {   // 作品圖捲到底時藏起那�
    ============================================================ */
 function leaveSheetThen(fn){ if(openId){ afterClose = fn; closeSheet(); } else fn(); }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-spend],[data-phdel],#spSave,#spCancel,#spDel,[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#copy,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
+  const t = ev.target.closest("[data-spend],[data-phdel],#spSave,#spCancel,#spDel,[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#pdf,#pdfShare,#pdfX,#shareTxt,#iabCopy,#iabX,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
   if(!t) return;
   if(t.dataset.gal){
     const g = t.parentElement.querySelector(".gallery");
@@ -1348,7 +1366,12 @@ document.addEventListener("click", ev => {
   if(t.dataset.type){ st.type = st.type === t.dataset.type ? "" : t.dataset.type; render(); return; }
   if(t.classList.contains("tab")){ if(t.dataset.tab === "map"){ mp.needFit = true; } goTab(t.dataset.tab); return; }
   if(t.id === "hideDone"){ st.hideDone = !st.hideDone; render(); return; }
-  if(t.id === "copy"){ copyList(); return; }
+  if(t.id === "pdf"){ exportPDF(); return; }
+  if(t.id === "pdfShare"){ sharePDF(); return; }
+  if(t.id === "pdfX"){ $("#pdfm").hidden = true; return; }
+  if(t.id === "shareTxt"){ shareText(); return; }
+  if(t.id === "iabCopy"){ copyText(SITE, "已複製網址，貼到 " + BROWSER + " 打開"); return; }
+  if(t.id === "iabX"){ sessionStorage.setItem("itc26-iab-x", "1"); $("#iab").hidden = true; return; }
   if(t.id === "clr"){ $("#q").value = ""; st.q = ""; $("#clr").hidden = true; render(); return; }
 });
 
@@ -1361,26 +1384,298 @@ function refresh(){
 $("#q").addEventListener("input", e => { st.q = e.target.value.trim(); $("#clr").hidden = !st.q; render(); });
 window.addEventListener("resize", () => { if(st.tab === "map" && MAPD && mp.s){ clampView(); applyView(); } });
 
-/* 複製清單：方便貼到 LINE 給朋友，也當作備份 */
-function copyList(){
-  const todo = sortedTodo(), done = EX.filter(e => isFav(e.id) && isDone(e.id)), spentOnly = EX.filter(e => !isFav(e.id) && hasSpend(e.id));
-  const m = e => pocket[e.id] && pocket[e.id].m ? `　${money(pocket[e.id].m)}` : "";
-  const nt = e => pocket[e.id] && pocket[e.id].note ? `（${pocket[e.id].note.replace(/\s+/g, " ")}）` : "";
-  const total = spentTotal();
-  const txt = "🎨 2026 台中插畫展 口袋名單\n" + todo.map(e => `・${e.b}　${e.n}${m(e)}`).join("\n") +
-    (done.length ? "\n—— 已逛過 ——\n" + done.map(e => `✓ ${e.b}　${e.n}${m(e)}${nt(e)}`).join("\n") : "") +
-    (spentOnly.length ? "\n—— 有消費・沒收藏 ——\n" + spentOnly.map(e => `🛍 ${e.b}　${e.n}${m(e)}${nt(e)}`).join("\n") : "") +
-    (total ? `\n—— 共花 ${money(total)} ——` : "");
+/* ============================================================
+   App 內建瀏覽器提示：從 Threads、IG、LINE、FB 點進來時，是在 App「裡面」開網頁，
+   收藏可能不會留著、PDF 也常常存不下來 → 頂端提醒改用 Safari／Chrome 開
+   ============================================================ */
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_AND = /Android/i.test(UA);
+const IAB = (() => {                                   // 認得出來的 App 名稱；一般瀏覽器回傳空字串
+  const L = [["Threads", /Barcelona|Threads/i], ["Instagram", /Instagram/i], ["LINE", /\bLine\//i],
+             ["Facebook", /FBAN|FBAV|FB_IAB|FBIOS/i], ["Messenger", /Messenger/i], ["微信", /MicroMessenger/i]];
+  for(const [n, re] of L) if(re.test(UA)) return n;
+  return "";
+})();
+const SITE = location.origin + location.pathname;     // 這個網頁的網址（不含 #分頁）
+const BROWSER = IS_AND ? "Chrome" : "Safari";
+function showIAB(){
+  const box = $("#iab");
+  if(!IAB || sessionStorage.getItem("itc26-iab-x")){ box.hidden = true; return; }
+  const how = IS_AND ? "點右上角「⋮」→「在瀏覽器中開啟」或「用 Chrome 開啟」"
+                     : "點畫面角落的「⋯」→「在 Safari 中開啟」或「在外部瀏覽器開啟」";
+  // 直接跳到瀏覽器的連結：安卓用 intent 叫 Chrome；LINE 有官方參數；iPhone 用 x-safari（iOS 17 以後）
+  const open = IS_AND ? `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`
+             : IAB === "LINE" ? SITE + "?openExternalBrowser=1"
+             : "x-safari-" + SITE;
+  box.innerHTML = `<div class="wrap"><div class="iab-t"><b>⚠️ 你正在 ${IAB} 裡面開這個網頁</b>
+      收藏可能會不見，PDF 也可能存不下來。建議改用 ${BROWSER} 開啟：${how}</div>
+    <div class="iab-b"><a class="btn pri" href="${esc(open)}">用 ${BROWSER} 開啟</a>
+      <button class="btn" id="iabCopy">複製網址</button><button class="btn" id="iabX">先不用</button></div></div>`;
+  box.hidden = false;
+}
+function copyText(txt, ok){
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
-    .then(() => toast("已複製，可以貼到 LINE 了"))
-    .catch(() => { prompt("請手動複製：", txt); });
+    .then(() => toast(ok)).catch(() => { prompt("請手動複製：", txt); });
+}
+
+/* ============================================================
+   清單資料：收藏的（照攤位號）＋有消費但沒收藏的
+   ============================================================ */
+function exportGroups(){
+  const fav = EX.filter(e => isFav(e.id)), spentOnly = EX.filter(e => !isFav(e.id) && hasSpend(e.id));
+  const g = [];
+  if(fav.length) g.push({t: "收藏的創作者", list: fav});
+  if(spentOnly.length) g.push({t: "有消費紀錄・沒收藏", list: spentOnly});
+  return g;
+}
+const officialURL = e => `https://illustrationtaipei.com/taichung/exhibitors/${e.id}`;
+const linksOf = e => [["Instagram", e.ig], ["Facebook", e.fb], ["網站", e.web], ["官網介紹", officialURL(e)]].filter(l => l[1]);
+
+/* ---------- 分享文字：手機跳出分享選單（LINE、備忘錄…），電腦就複製到剪貼簿 ---------- */
+function listText(){
+  const m = e => pocket[e.id] && pocket[e.id].m ? `　${money(pocket[e.id].m)}` : "";
+  const nt = e => pocket[e.id] && pocket[e.id].note ? `\n　買了：${pocket[e.id].note.replace(/\s+/g, " ")}` : "";
+  const url = e => `\n　${e.ig || e.fb || e.web || officialURL(e)}`;
+  const total = spentTotal();
+  return "🎨 我的 2026 台中插畫展口袋名單\n" +
+    exportGroups().map(g => `\n—— ${g.t} ——\n` + g.list.map(e => `${isDone(e.id) ? "✓" : "・"} ${e.b}　${e.n}${m(e)}${nt(e)}${url(e)}`).join("\n")).join("\n") +
+    (total ? `\n\n共花 ${money(total)}` : "") + `\n\n（非官方逛展小幫手 ${SITE}）`;
+}
+async function shareText(){
+  const txt = listText();
+  if(navigator.share){
+    try{ await navigator.share({title: "我的台中插畫展口袋名單", text: txt}); return; }
+    catch(err){ if(err.name === "AbortError") return; }      // 使用者自己按取消就不做事
+  }
+  copyText(txt, "已複製，可以貼到 LINE 或備忘錄了");
+}
+
+/* ============================================================
+   匯出 PDF：用畫布(canvas)把每一頁畫成圖片，再用 jsPDF 包成 PDF，
+   IG／FB／網站的位置另外疊上「可以點的連結區域」。
+   （PDF 裡直接放中文字，要把好幾 MB 的中文字型塞進檔案；畫成圖片就不用）
+   ============================================================ */
+let jspdfP = null;
+const loadJsPDF = () => jspdfP || (jspdfP = new Promise((res, rej) => {   // 按下按鈕才載入，平常不拖慢網頁
+  const s = document.createElement("script"); s.src = "jspdf.umd.min.js";
+  s.onload = () => res(window.jspdf.jsPDF);
+  s.onerror = () => { jspdfP = null; rej(new Error("jspdf")); };
+  document.head.appendChild(s);
+}));
+function loadImg(src){                                  // 讀圖片；6 秒讀不到就放棄，改畫文字頭像
+  return new Promise(res => {
+    if(!src) return res(null);
+    const im = new Image(); im.crossOrigin = "anonymous";
+    const t = setTimeout(() => res(null), 6000);
+    im.onload = () => { clearTimeout(t); res(im); };
+    im.onerror = () => { clearTimeout(t); res(null); };
+    im.src = src;
+  });
+}
+function wrapLines(ctx, s, maxW){                       // 文字自動換行（中文每個字都可以斷）
+  const out = [];
+  for(const para of String(s).split("\n")){
+    let line = "";
+    for(const ch of para){
+      if(line && ctx.measureText(line + ch).width > maxW){ out.push(line); line = ch; } else line += ch;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function fitText(ctx, s, maxW){                         // 太長就截斷加「…」
+  if(ctx.measureText(s).width <= maxW) return s;
+  let t = s; while(t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return t + "…";
+}
+function rrect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function coverDraw(ctx, im, x, y, s){                   // 圖片置中裁成正方形畫進去
+  const k = Math.max(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
+  ctx.drawImage(im, x + (s - w) / 2, y + (s - h) / 2, w, h);
+}
+
+async function makePDF(progress){
+  const jsPDF = await loadJsPDF();
+  const groups = exportGroups(); if(!groups.length) throw new Error("empty");
+  const all = groups.flatMap(g => g.list);
+  // 1) 先把大頭貼和自己拍的照片都讀進來
+  let n = 0; const tot = all.length;
+  const logos = {}, photos = {}, urls = [];
+  await Promise.all(all.map(async e => {
+    logos[e.id] = await loadImg(img(e.logo, 160));
+    const keys = (pocket[e.id] && pocket[e.id].ph) || [];
+    photos[e.id] = [];
+    for(const k of keys){
+      try{ const b = await idbGet(k); if(b){ const u = URL.createObjectURL(b); urls.push(u); const im = await loadImg(u); if(im) photos[e.id].push(im); } }catch(err){}
+    }
+    progress(`讀取圖片 ${++n} / ${tot}`);
+  }));
+
+  // 2) 排版（單位是 pt；A4 = 595 × 842）
+  const W = 595.28, H = 841.89, M = 36, K = 2.5;        // K＝解析度倍率，越大越清楚、檔案越大
+  const FONT = getComputedStyle(document.body).fontFamily;
+  const C = {ink: "#1f2421", ink2: "#565e59", ink3: "#858c87", line: "#d5dbd6", main: "#c8511f", mainInk: "#a8410f",
+             soft: "#fde8d8", done: "#5a8a3c", doneSoft: "#e8f1df", mustard: "#f2b33d", cobalt: "#0047c2"};
+  const LX = M, LS = 46, TX = M + LS + 12, TW = W - M - TX; // 大頭貼位置、文字起點、文字寬
+  const PH = 58, PG = 6;                                 // 商品照片大小、間距
+  const meas = document.createElement("canvas").getContext("2d");
+  const f = (w, s) => `${w} ${s}px ${FONT}`;
+  // 先算好每一列的高度
+  const items = [];
+  for(const g of groups){
+    items.push({grp: g.t, h: 30});
+    for(const e of g.list){
+      const pk = pocket[e.id] || {};
+      meas.font = f(400, 10);
+      const note = pk.note ? wrapLines(meas, "買了：" + pk.note, TW) : [];
+      const ph = photos[e.id], per = Math.max(1, Math.floor((TW + PG) / (PH + PG)));
+      const phRows = Math.ceil(ph.length / per);
+      const h = Math.max(LS, 18 + 15 + 24 + note.length * 14 + (phRows ? phRows * (PH + PG) + 2 : 0)) + 16;
+      items.push({e, pk, note, ph, per, h});
+    }
+  }
+  // 3) 分頁：一頁畫不下就換頁；組標題不要孤零零留在頁尾
+  const pages = [];
+  const top1 = M + 92, topN = M + 24, bottom = H - M - 14;
+  let pg = null, y = 0;
+  const newPage = () => {
+    const cv = document.createElement("canvas"); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
+    const ctx = cv.getContext("2d"); ctx.scale(K, K); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "alphabetic";
+    pg = {cv, ctx, links: []}; pages.push(pg); y = pages.length === 1 ? top1 : topN;
+  };
+  newPage();
+  items.forEach((it, i) => {
+    const need = it.grp ? it.h + (items[i + 1] ? items[i + 1].h : 0) : it.h;
+    if(y + need > bottom) newPage();
+    const ctx = pg.ctx;
+    if(it.grp){
+      ctx.font = f(800, 12); ctx.fillStyle = C.mainInk; ctx.fillText(it.grp, M, y + 18);
+      ctx.fillStyle = C.main; ctx.fillRect(M, y + 24, 26, 2);
+      y += it.h; return;
+    }
+    const {e, pk} = it, done = isDone(e.id);
+    // 大頭貼（圓角方形）
+    ctx.save(); rrect(ctx, LX, y, LS, LS, 10); ctx.clip();
+    if(logos[e.id]) coverDraw(ctx, logos[e.id], LX, y, LS);
+    else { ctx.fillStyle = C.soft; ctx.fillRect(LX, y, LS, LS); ctx.fillStyle = C.mainInk; ctx.font = f(800, 18);
+           ctx.textAlign = "center"; ctx.fillText([...e.n][0] || "?", LX + LS / 2, y + LS / 2 + 6); ctx.textAlign = "left"; }
+    ctx.restore();
+    ctx.strokeStyle = C.line; ctx.lineWidth = .8; rrect(ctx, LX, y, LS, LS, 10); ctx.stroke();
+    // 第一行：品牌名稱
+    ctx.font = f(800, 13); ctx.fillStyle = C.ink; ctx.fillText(fitText(ctx, e.n, TW), TX, y + 13);
+    // 第二行：攤位號・國籍・逛過・金額
+    let x = TX; const yy = y + 30;
+    ctx.font = f(800, 10.5); ctx.fillStyle = C.main; ctx.fillText(e.b, x, yy); x += ctx.measureText(e.b).width + 8;
+    ctx.font = f(400, 10); ctx.fillStyle = C.ink2;
+    const meta = flag(e.c) + (e.t === "公司" ? "・公司" : ""); ctx.fillText(meta, x, yy); x += ctx.measureText(meta).width + 8;
+    const tag = (txt, bg, fg) => { ctx.font = f(700, 9); const w = ctx.measureText(txt).width + 10;
+      ctx.fillStyle = bg; rrect(ctx, x, yy - 9.5, w, 13, 6.5); ctx.fill(); ctx.fillStyle = fg; ctx.fillText(txt, x + 5, yy); x += w + 6; };
+    if(done) tag("✓ 逛過", C.doneSoft, C.done);
+    if(pk.m) tag(money(pk.m), "#fdf0d0", "#8a5a00");
+    // 第三行：連結（可以點）
+    x = TX; const ly = y + 38;
+    ctx.font = f(700, 9.5);
+    for(const [label, url] of linksOf(e)){
+      const t = label + " ↗", w = ctx.measureText(t).width + 14;
+      if(x + w > W - M) break;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; rrect(ctx, x, ly, w, 17, 8.5); ctx.stroke();
+      ctx.fillStyle = label === "官網介紹" ? C.ink2 : C.cobalt; ctx.fillText(t, x + 7, ly + 12);
+      pg.links.push([x, ly, w, 17, url]); x += w + 6;
+    }
+    // 買了什麼
+    let ny = ly + 24 + 10;
+    ctx.font = f(400, 10); ctx.fillStyle = C.ink2;
+    for(const line of it.note){ ctx.fillText(line, TX, ny); ny += 14; }
+    // 自己拍的商品照片
+    let py = ny - 8;
+    it.ph.forEach((im, k) => {
+      const c = k % it.per, r = Math.floor(k / it.per), px = TX + c * (PH + PG), qy = py + r * (PH + PG);
+      ctx.save(); rrect(ctx, px, qy, PH, PH, 6); ctx.clip(); coverDraw(ctx, im, px, qy, PH); ctx.restore();
+    });
+    // 分隔線
+    ctx.strokeStyle = "#eceeec"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(M, y + it.h - 8); ctx.lineTo(W - M, y + it.h - 8); ctx.stroke();
+    y += it.h;
+  });
+
+  // 4) 第一頁的頁首、每頁的頁尾
+  const fav = EX.filter(e => isFav(e.id)), total = spentTotal(), today = new Date();
+  const d = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
+  pages.forEach((p, i) => {
+    const ctx = p.ctx;
+    // 頂部斜紋（同網頁）
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 6); ctx.clip();
+    const cols = [C.main, "#fff", C.mustard, "#fff", C.cobalt, "#fff"], ws = [12, 4, 12, 4, 12, 4];
+    for(let x0 = -20, j = 0; x0 < W + 20; x0 += ws[j % 6], j++){
+      ctx.fillStyle = cols[j % 6]; ctx.beginPath(); ctx.moveTo(x0, 6); ctx.lineTo(x0 + 6, 0); ctx.lineTo(x0 + 6 + ws[j % 6], 0); ctx.lineTo(x0 + ws[j % 6], 6); ctx.fill();
+    }
+    ctx.restore();
+    if(i === 0){
+      ctx.font = f(800, 20); ctx.fillStyle = C.ink; ctx.fillText("我的台中插畫展口袋名單", M, M + 18);
+      ctx.font = f(400, 10); ctx.fillStyle = C.ink3; ctx.fillText("2026 台中國際插畫博覽會・12/24（四）– 12/27（日）・臺中國際會展中心", M, M + 38);
+      ctx.font = f(700, 11); ctx.fillStyle = C.ink2;
+      ctx.fillText(`收藏 ${fav.length} 攤・已逛 ${fav.filter(e => isDone(e.id)).length} 攤${total ? `・共花 ${money(total)}` : ""}・匯出於 ${d}`, M, M + 58);
+      ctx.font = f(400, 9.5); ctx.fillStyle = C.ink3; ctx.fillText("藍色的 Instagram ↗、Facebook ↗、網站 ↗ 都可以直接點開。", M, M + 74);
+    } else {
+      ctx.font = f(700, 10); ctx.fillStyle = C.ink3; ctx.fillText("我的台中插畫展口袋名單（續）", M, M + 6);
+    }
+    ctx.font = f(400, 8.5); ctx.fillStyle = C.ink3;
+    const foot = fitText(ctx, `非官方逛展小幫手・資料來源：台中國際插畫博覽會官網・${SITE.replace(/^https?:\/\//, "")}`, W - M * 2 - 44);
+    ctx.fillText(foot, M, H - M + 6);
+    p.links.push([M, H - M - 4, ctx.measureText(foot).width, 13, SITE]);
+    ctx.textAlign = "right"; ctx.fillText(`${i + 1} / ${pages.length}`, W - M, H - M + 6); ctx.textAlign = "left";
+  });
+
+  // 5) 包成 PDF，疊上可點的連結
+  progress("產生 PDF…");
+  const doc = new jsPDF({unit: "pt", format: "a4", compress: true});
+  pages.forEach((p, i) => {
+    if(i) doc.addPage();
+    doc.addImage(p.cv.toDataURL("image/jpeg", .86), "JPEG", 0, 0, W, H, undefined, "FAST");
+    for(const [x, yy, w, h, url] of p.links) doc.link(x, yy, w, h, {url});
+  });
+  doc.setProperties({title: "我的台中插畫展口袋名單", creator: "台中插畫展 口袋名單（非官方）"});
+  urls.forEach(u => URL.revokeObjectURL(u));
+  return {blob: doc.output("blob"), pages: pages.length};
+}
+
+/* 匯出視窗：產生 PDF 要幾秒，做好後再讓使用者按「分享／下載」
+   （手機規定「分享」一定要是使用者剛按下去的動作，所以不能做好就自動跳出） */
+let PDF = null;
+const PDF_NAME = "台中插畫展口袋名單.pdf";
+async function exportPDF(){
+  const box = $("#pdfIn"); $("#pdfm").hidden = false;
+  box.innerHTML = `<h3>正在做 PDF…</h3><p id="pdfProg">準備中</p><p class="hint">大頭貼和照片比較多的話要等幾秒。</p>`;
+  try{
+    const r = await makePDF(t => { const el = $("#pdfProg"); if(el) el.textContent = t; });
+    if(PDF && PDF.url) URL.revokeObjectURL(PDF.url);
+    PDF = {file: new File([r.blob], PDF_NAME, {type: "application/pdf"}), url: URL.createObjectURL(r.blob)};
+    const canShare = navigator.canShare && navigator.canShare({files: [PDF.file]});
+    const kb = Math.max(1, Math.round(r.blob.size / 1024));
+    const hint = IS_IOS ? "iPhone：按「分享／存到手機」→「儲存到檔案」，之後在「檔案」App 打開；也可以直接傳到 LINE。"
+               : IS_AND ? "安卓：按「分享／存到手機」可以傳到 LINE 或存到雲端硬碟；按「下載」會存到「下載」資料夾。"
+               : "電腦：按「下載 PDF」就會存到下載資料夾。";
+    box.innerHTML = `<h3>PDF 做好了 🎉</h3><p>共 ${r.pages} 頁（${kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB"}）。展覽結束、網頁關掉以後也能打開，IG 連結點了就能追蹤創作者。</p>
+      ${IAB ? `<p class="warn">你現在在 ${IAB} 裡面，存檔可能沒反應；不行的話請先改用 ${BROWSER} 開這個網頁再匯出。</p>` : ""}
+      <div class="opts">${canShare ? `<button class="pri" id="pdfShare">分享／存到手機</button>` : ""}
+        <a class="dl" id="pdfDl" href="${PDF.url}" download="${PDF_NAME}">下載 PDF</a></div>
+      <p class="hint">${hint}</p><button class="cancel" id="pdfX">關閉</button>`;
+  }catch(err){
+    box.innerHTML = `<h3>PDF 沒做成功</h3><p>${err.message === "jspdf" ? "網路好像斷了，連上網路再試一次。" : "發生錯誤，可以改用「分享文字」備份。"}</p>
+      <button class="cancel" id="pdfX">關閉</button>`;
+  }
+}
+async function sharePDF(){
+  try{ await navigator.share({files: [PDF.file], title: "我的台中插畫展口袋名單"}); }
+  catch(err){ if(err.name !== "AbortError") toast("分享沒成功，改按「下載 PDF」試試"); }
 }
 
 /* 啟動 */
 const h0 = location.hash.slice(1);
 if(["explore","list","map"].includes(h0)) st.tab = h0;
 if(MAPD) computeRoute();
-updateBadge(); render();
+updateBadge(); render(); showIAB();
 </script>
 </body>
 </html>
