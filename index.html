@@ -435,20 +435,20 @@ const titleOf = code => isP(code) ? `<b>${esc(PLACES[code].t)}</b>` : `<b>${code
    收藏與「逛過」（存在這支手機的瀏覽器裡）
    ============================================================ */
 const KEY = "itc26-pocket-v1";
-let pocket = {};                       // { 展商id: {v: 逛過了沒, t: 收藏時間} }
+let pocket = {};                       // { 展商id: {v: 逛過了沒, t: 收藏時間, f: 0 代表沒收藏只有紀錄} }
 try{ pocket = JSON.parse(localStorage.getItem(KEY)) || {} }catch(e){}
 for(const id in pocket) if(!BY_ID[id]) delete pocket[id];
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(pocket)) }catch(e){} updateBadge(); };
-const isFav = id => !!pocket[id];
+const isFav = id => !!pocket[id] && pocket[id].f !== 0;
+const hasSpend = id => { const p = pocket[id]; return !!(p && (p.m || p.note || (p.ph && p.ph.length))); };
 const isDone = id => !!(pocket[id] && pocket[id].v);
 function toggleFav(id){
+  const pk = pocket[id];
   if(isFav(id)){
-    const pk = pocket[id];
-    // 有消費紀錄的收藏，移出前先問一下，並把照片一起清掉
-    if((pk.m || pk.note || (pk.ph && pk.ph.length)) && !confirm("這攤有消費紀錄，移出收藏會一併刪除金額和照片，確定嗎？")) return;
-    (pk.ph || []).forEach(k => idbDel(k).catch(() => {}));
-    delete pocket[id];
-  } else pocket[id] = {v:0, t:Date.now()};
+    // 有消費紀錄的話只取消收藏，金額和照片都留著
+    if(hasSpend(id)) pk.f = 0; else delete pocket[id];
+  } else if(pk){ delete pk.f; pk.t = Date.now(); }
+  else pocket[id] = {v:0, t:Date.now()};
   save();
 }
 
@@ -526,7 +526,7 @@ document.addEventListener("change", async ev => {
 });
 async function saveSpend(){
   const id = SP.id, amt = parseInt(($("#spAmt").value || "").replace(/[^\d]/g, ""), 10) || 0, note = $("#spNote").value.trim();
-  if(!pocket[id]) pocket[id] = {v:1, t:Date.now()};     // 有買東西＝去過了：自動收藏＋打勾
+  if(!pocket[id]) pocket[id] = {v:1, t:Date.now(), f:0};   // 有買東西＝去過了：自動打勾，但不自動收藏
   const pk = pocket[id];
   if(amt || note || SP.list.length) pk.v = 1;
   try{
@@ -559,7 +559,7 @@ async function fillMine(id){
   if(ph && openId === id) ph.innerHTML = urls.map(u => `<a class="ph" href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="我買的"></a>`).join("");
 }
 function toggleDone(id){ if(!pocket[id]) pocket[id] = {v:0, t:Date.now()}; pocket[id].v = pocket[id].v ? 0 : 1; save(); }
-function updateBadge(){ const n = Object.keys(pocket).length; const b = $("#badge"); b.textContent = n; b.hidden = !n; }
+function updateBadge(){ const n = Object.keys(pocket).filter(isFav).length; const b = $("#badge"); b.textContent = n; b.hidden = !n; }
 
 /* 我在哪、要去哪（存攤位號；沒設定位置就從一般票入口出發） */
 const NAV = { pos: localStorage.getItem("itc26-pos") || "", tgt: localStorage.getItem("itc26-tgt") || "" };
@@ -762,7 +762,8 @@ function sortedTodo(){
 }
 function renderList(){
   const all = EX.filter(e => isFav(e.id));
-  if(!all.length){
+  const spentOnly = EX.filter(e => !isFav(e.id) && hasSpend(e.id));
+  if(!all.length && !spentOnly.length){
     $("#view").innerHTML = `<div class="empty"><div class="big">💌</div>口袋名單還是空的<br>到「探索」按 ♥ 收藏想去的攤位</div>`;
     return;
   }
@@ -779,7 +780,8 @@ function renderList(){
       todo.map(e => cardHTML(e, "list", st.sort === "near" ? `<span class="dist">直線約 ${meters(straight(e.b))} m</span>` : "")).join("");
   }
   if(done.length && !st.hideDone) html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, "list")).join("");
-  if(!todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
+  if(spentOnly.length) html += `<div class="grp">🛍 有消費紀錄・沒收藏</div>` + spentOnly.filter(matchQ).map(e => cardHTML(e, "list")).join("");
+  if(all.length && !todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
   html += `<p class="note">「前往」會切到攤位圖，畫出沿著走道的路線。到了按「我到了」，那攤會自動打勾，再挑下一攤。<br>
     ⚠️ 收藏、消費紀錄和照片只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先按「複製清單」備份。
     iPhone 的 Safari 如果 7 天沒打開這個網頁，資料可能會被系統清掉，建議「加入主畫面」使用，或另外截圖保存。</p>` + ABOUT();
@@ -1361,12 +1363,13 @@ window.addEventListener("resize", () => { if(st.tab === "map" && MAPD && mp.s){ 
 
 /* 複製清單：方便貼到 LINE 給朋友，也當作備份 */
 function copyList(){
-  const todo = sortedTodo(), done = EX.filter(e => isFav(e.id) && isDone(e.id));
+  const todo = sortedTodo(), done = EX.filter(e => isFav(e.id) && isDone(e.id)), spentOnly = EX.filter(e => !isFav(e.id) && hasSpend(e.id));
   const m = e => pocket[e.id] && pocket[e.id].m ? `　${money(pocket[e.id].m)}` : "";
   const nt = e => pocket[e.id] && pocket[e.id].note ? `（${pocket[e.id].note.replace(/\s+/g, " ")}）` : "";
   const total = spentTotal();
   const txt = "🎨 2026 台中插畫展 口袋名單\n" + todo.map(e => `・${e.b}　${e.n}${m(e)}`).join("\n") +
     (done.length ? "\n—— 已逛過 ——\n" + done.map(e => `✓ ${e.b}　${e.n}${m(e)}${nt(e)}`).join("\n") : "") +
+    (spentOnly.length ? "\n—— 有消費・沒收藏 ——\n" + spentOnly.map(e => `🛍 ${e.b}　${e.n}${m(e)}${nt(e)}`).join("\n") : "") +
     (total ? `\n—— 共花 ${money(total)} ——` : "");
   (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
     .then(() => toast("已複製，可以貼到 LINE 了"))
