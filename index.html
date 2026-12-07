@@ -1006,7 +1006,7 @@ function renderMap(){
     <div class="legend"><span><i style="background:#dbe5f6"></i>台灣</span><span><i style="background:#5a9e4b"></i>日本</span><span><i style="background:#6a72b0"></i>韓國</span>
       <span><i style="background:#e8577a"></i>泰國</span><span><i style="background:#9fd3e8"></i>港澳</span><span><i style="background:#d6a91f"></i>新馬</span>
       <span><i style="background:#7a5236"></i>其他國家</span><span><i style="background:var(--teal);border-radius:50%"></i>集章站</span><span><i style="background:#9aa19c"></i>柱子</span></div>
-    <p class="note">點攤位會跳起來，按「前往」畫出沿走道的路線、「我在這」把小角色放過去。兩指縮放、拖曳移動。距離是估算。</p>` + ABOUT();
+    <p class="note">點攤位會跳起來，按「前往」畫出沿走道的路線、「我在這」把金主放過去。兩指縮放、拖曳移動。距離是估算。</p>` + ABOUT();
   markSel();
   bindMap();
   if(mp.needFit || !mp.s){ fitInitial(); mp.needFit = false; } else { clampView(); applyView(); }
@@ -1192,7 +1192,7 @@ function renderHUD(){
   }
   // 沒有目的地：推薦離角色最近、還沒逛的收藏
   const near = EX.filter(e => isFav(e.id) && !isDone(e.id) && CELLS[e.b]).sort((a, b) => straight(a.b) - straight(b.b)).slice(0, 3);
-  const where = NAV.pos ? `小角色在 ${isP(NAV.pos) ? `<b>${esc(PLACES[NAV.pos].t)}</b>` : `<b>${NAV.pos}</b>`}` : `從 <b>一般票入口</b> 出發`;
+  const where = NAV.pos ? `金主在 ${isP(NAV.pos) ? `<b>${esc(PLACES[NAV.pos].t)}</b>` : `<b>${NAV.pos}</b>`}` : `從 <b>一般票入口</b> 出發`;
   // 快速前往：最近的廁所、集章站（直線距離最近的那一個）
   const nearest = kinds => MAPD.places.filter(p => kinds.includes(p.k)).sort((a, b) => straight(a.id) - straight(b.id))[0];
   const wc = nearest(["wc","wca","male","female"]), st_ = nearest(["stamp"]);
@@ -1375,7 +1375,7 @@ document.addEventListener("click", ev => {
     });
     return;
   }
-  if(t.dataset.here){ setPos(NAV.pos === t.dataset.here ? "" : t.dataset.here); toast(NAV.pos ? `小角色移到 ${isP(NAV.pos) ? PLACES[NAV.pos].t : NAV.pos}` : "改回從入口出發"); return; }
+  if(t.dataset.here){ setPos(NAV.pos === t.dataset.here ? "" : t.dataset.here); toast(NAV.pos ? `金主移到 ${isP(NAV.pos) ? PLACES[NAV.pos].t : NAV.pos}` : "改回從入口出發"); return; }
   if(t.dataset.goto){   // 地圖 ›：切到攤位圖，把那一攤點起來
     const code = t.dataset.goto;
     leaveSheetThen(() => { SEL = code; mp.focus = code; mp.needFit = true; goTab("map"); renderBubble(); });
