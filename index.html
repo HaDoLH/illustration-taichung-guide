@@ -357,6 +357,10 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 .modal .opts{display:grid;gap:8px}
 .modal .opts button{padding:11px;border-radius:12px;border:1.5px solid var(--line);font-weight:700;text-align:left}
 .modal .cancel{margin-top:10px;width:100%;padding:9px;color:var(--ink-3)}
+/* 清空：做成低調的文字按鈕，紅色只出現在確認視窗裡 */
+.wipebtn{display:block;margin:22px auto 0;padding:8px 16px;font-size:13px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+.wipe .opts small{display:block;font-weight:400;font-size:12px;color:var(--ink-3);margin-top:2px}
+.wipe .opts .danger{border-color:#d6453d;color:#d6453d}
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--ink-2);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
 
@@ -413,6 +417,7 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 <div class="modal" id="cal" hidden><div class="box" id="calIn"></div></div>
 <div class="modal spend" id="spend" hidden><div class="box" id="spendIn"></div></div>
 <div class="modal pdfm" id="pdfm" hidden><div class="box" id="pdfIn"></div></div>
+<div class="modal wipe" id="wipe" hidden><div class="box" id="wipeIn"></div></div>
 <div class="toast" id="toast"></div>
 
 <!-- 展商資料（由 更新資料.py 產生） -->
@@ -815,6 +820,7 @@ function renderList(){
   if(done.length && !st.hideDone) html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, "list")).join("");
   if(spentOnly.length) html += `<div class="grp">🛍 有消費紀錄・沒收藏</div>` + spentOnly.filter(matchQ).map(e => cardHTML(e, "list")).join("");
   if(all.length && !todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
+  html += `<button class="wipebtn" id="wipeOpen">🗑 清空口袋圖鑑</button>`;
   html += `<p class="note">「前往」會切到攤位圖，畫出沿著走道的路線。到了按「我到了」，那攤會自動打勾，再挑下一攤。<br>
     📅 這個網頁預計開放到 12/31。展後想慢慢認識創作者，記得先按「匯出 PDF」存起來，裡面的 IG 連結可以直接點。<br>
     ⚠️ 收藏、消費紀錄和照片只存在這支手機的這個瀏覽器裡；換手機、清除瀏覽資料前，先匯出 PDF 或「分享文字」備份。
@@ -1324,7 +1330,7 @@ document.addEventListener("scroll", ev => {   // 作品圖捲到底時藏起那�
    ============================================================ */
 function leaveSheetThen(fn){ if(openId){ afterClose = fn; closeSheet(); } else fn(); }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-spend],[data-phdel],#spSave,#spCancel,#spDel,[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#pdf,#pdfShare,#pdfX,#shareTxt,#iabCopy,#iabX,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
+  const t = ev.target.closest("[data-spend],[data-phdel],#spSave,#spCancel,#spDel,[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#pdf,#pdfShare,#pdfX,#wipeOpen,#wipeFav,#wipeAll,#wipeX,#shareTxt,#iabCopy,#iabX,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
   if(!t) return;
   if(t.dataset.gal){
     const g = t.parentElement.querySelector(".gallery");
@@ -1385,6 +1391,10 @@ document.addEventListener("click", ev => {
   if(t.id === "pdf"){ exportPDF(); return; }
   if(t.id === "pdfShare"){ sharePDF(); return; }
   if(t.id === "pdfX"){ $("#pdfm").hidden = true; return; }
+  if(t.id === "wipeOpen"){ openWipe(); return; }
+  if(t.id === "wipeFav"){ wipe(false); return; }
+  if(t.id === "wipeAll"){ wipe(true); return; }
+  if(t.id === "wipeX"){ $("#wipe").hidden = true; return; }
   if(t.id === "shareTxt"){ shareText(); return; }
   if(t.id === "iabCopy"){ copyText(SITE, "已複製網址，貼到 " + BROWSER + " 打開"); return; }
   if(t.id === "iabX"){ sessionStorage.setItem("itc26-iab-x", "1"); $("#iab").hidden = true; return; }
@@ -1392,6 +1402,26 @@ document.addEventListener("click", ev => {
 });
 
 /* 收藏/打勾後重畫，但保留捲動位置；在地圖上就只更新疊加層 */
+/* ---------- 清空口袋圖鑑：一次清掉收藏；有消費紀錄的話可以選要不要一起刪 ---------- */
+function openWipe(){
+  const spent = Object.keys(pocket).some(hasSpend);
+  $("#wipeIn").innerHTML = `<h3>清空口袋圖鑑？</h3>
+    <p>清空後沒辦法復原。建議先按「匯出 PDF」或「分享文字」備份。</p>
+    <div class="opts">${spent ? `<button id="wipeFav">只清空收藏<small>保留金額、買了什麼和照片</small></button>` : ""}
+      <button class="danger" id="wipeAll">全部清空${spent ? `<small>收藏、逛過、金額和照片都會刪掉</small>` : ""}</button></div>
+    <button class="cancel" id="wipeX">取消</button>`;
+  $("#wipe").hidden = false;
+}
+async function wipe(all){
+  for(const id of Object.keys(pocket)){
+    if(!all && hasSpend(id)){ pocket[id].f = 0; continue; }          // 只清收藏：有消費紀錄的留著，變成「沒收藏」
+    for(const k of pocket[id].ph || []) await idbDel(k).catch(() => {});
+    delete pocket[id];
+  }
+  save(); $("#wipe").hidden = true; refresh();
+  toast(all ? "已全部清空" : "已清空收藏，消費紀錄還在");
+}
+
 function refresh(){
   if(st.tab === "map"){ repaintOverlay(); renderBubble(); renderHUD(); }
   else { const y = scrollY; render(); scrollTo(0, y); }
