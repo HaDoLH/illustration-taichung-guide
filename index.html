@@ -95,9 +95,12 @@ main{padding:12px 0 calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
 .go.on{background:var(--ink)}
 
 /* ---------- 口袋名單 ---------- */
-.sum{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
-.sum b{font-size:22px}
-.sum .grow{flex:1 0 auto;white-space:nowrap}
+.sum{background:#fff;border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
+.sum .total{font-size:14px;color:var(--ink-2);margin:0 2px 10px}
+.sum .total b{font-size:24px;margin-left:4px}
+/* 三顆功能鈕平均分成三等份 */
+.sbtn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sbtn .btn{padding:9px 4px;font-weight:700;white-space:nowrap}
 .btn{padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:13px}
 .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .sortbar{display:flex;gap:6px;align-items:center;margin:0 0 4px;font-size:13px;color:var(--ink-3);flex-wrap:wrap}
@@ -787,10 +790,11 @@ function renderList(){
   const todo = sortedTodo().filter(matchQ), done = doneAll.filter(matchQ);
   const sb = (k, t) => `<button class="chip${st.sort===k?" on":""}" data-sort="${k}">${t}</button>`;
   const total = spentTotal();
-  let html = `<div class="sum"><div class="grow">收藏 <b>${all.length}</b> 攤・已逛 <b>${doneAll.length}</b> 攤${total ? `<br>共花 <b class="mtag">${money(total)}</b>` : ""}</div>
-    <button class="btn${st.hideDone?" on":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button>
-    <button class="btn pri" id="pdf">匯出 PDF</button>
-    <button class="btn" id="shareTxt">分享文字</button></div>
+  // 上方：共花多少（有記帳才顯示），下面一排三顆功能鈕
+  let html = `<div class="sum">${total ? `<div class="total">共花 <b class="mtag">${money(total)}</b></div>` : ""}
+    <div class="sbtn"><button class="btn pri" id="pdf">匯出 PDF</button>
+    <button class="btn" id="shareTxt">分享文字</button>
+    <button class="btn${st.hideDone?" on":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button></div></div>
     <div class="sortbar">排序 ${sb("near", NAV.pos ? "離我最近" : "離入口最近")}${sb("zone","依攤位號")}${sb("new","最新收藏")}</div>`;
   if(todo.length){
     html += `<div class="grp">還沒逛・想先去哪就按「前往」</div>` +
