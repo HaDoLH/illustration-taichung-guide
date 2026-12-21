@@ -443,6 +443,8 @@ svg:not(.z0) .pl .pt{display:inline}    /* 看全圖時只留圖示，放大才�
 <!-- 展商資料（由 更新資料.py 產生） -->
 <script src="data.js"></script>
 <script src="extra.js"></script>
+<!-- IG 補正表：依大會官方 IG 補上／修正官網資料的 IG 連結 -->
+<script src="ig-fix.js"></script>
 <!-- 攤位平面圖（自己重畫）：每格位置、地標、柱子、集章站 -->
 <script src="map.js"></script>
 <script>
@@ -482,7 +484,12 @@ function parseBooth(b){
 }
 /* 補充名單（extra.js）：官方攤位圖上有、官網台中場還沒建檔的創作者。
    官網之後補上同一攤 → 以官網為準，補充的那筆略過，收藏自動搬到官網那筆 */
-const OFFICIAL = window.EXHIBITORS || [];
+/* IG 補正（ig-fix.js）：用展商 id 對應，蓋上 ig / ig2 / web，其他資料照官網 */
+const IG_FIX = window.IG_FIX || {};
+const OFFICIAL = (window.EXHIBITORS || []).map(e => {
+  const f = IG_FIX[e.id]; if(!f) return e;
+  return {...e, ig: f.ig || e.ig, ig2: f.ig2 || "", web: e.web || f.web || ""};
+});
 const OFFICIAL_BY_BOOTH = Object.fromEntries(OFFICIAL.map(e => [e.b, e.id]));
 const EXTRA_MOVE = {};                                       // 補充 id → 官網 id
 const EXTRA = (window.EXTRA || []).filter(x => {
@@ -1349,7 +1356,7 @@ function sheetHTML(e){
       : `📮 介紹和作品圖來自創作者參加${esc(e.src)}時的分享，攤位依今年大會的攤位圖。`}</p>` : ""}
     ${e.d ? `<h3>品牌介紹 <small>（點文字展開）</small></h3><p class="more-txt" data-more>${esc(clean(e.d))}</p>` : ""}
     ${e.g && e.g !== e.d ? `<h3>商品與服務</h3><p class="more-txt" data-more>${esc(clean(e.g))}</p>` : ""}
-    <div class="links">${link(e.ig,"Instagram")}${link(e.fb,"Facebook")}${link(e.web,"作品集網站")}
+    <div class="links">${link(e.ig,"Instagram")}${e.ig2 ? link(e.ig2, "Instagram ②") : ""}${link(e.fb,"Facebook")}${link(e.web,"作品集網站")}
       ${e.x ? link(e.post, "大會 IG 介紹 ↗") + (e.ig ? "" : link(`https://www.google.com/search?q=${encodeURIComponent(e.n + " instagram")}`, "搜尋 IG ↗"))
             : link(`https://illustrationtaipei.com/taichung/exhibitors/${e.id}`,"官網頁面 ↗")}</div>`;
 }
@@ -1537,7 +1544,7 @@ function exportGroups(){
   return g;
 }
 const officialURL = e => e.x ? "" : `https://illustrationtaipei.com/taichung/exhibitors/${e.id}`;
-const linksOf = e => [["Instagram", e.ig], ["Facebook", e.fb], ["網站", e.web], ["官網介紹", officialURL(e)]].filter(l => l[1]);
+const linksOf = e => [["Instagram", e.ig], ["Instagram ②", e.ig2], ["Facebook", e.fb], ["網站", e.web], ["官網介紹", officialURL(e)]].filter(l => l[1]);
 
 /* ---------- 分享文字：手機跳出分享選單（LINE、備忘錄…），電腦就複製到剪貼簿 ---------- */
 function listText(){
