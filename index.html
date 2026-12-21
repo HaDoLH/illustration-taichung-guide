@@ -173,6 +173,26 @@ nav .wrap{display:grid;grid-template-columns:repeat(3,1fr);height:var(--nav-h)}
 .act{display:flex;align-items:center;justify-content:center;gap:4px;padding:11px 4px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
 .act.spend.on{background:#fff6df;border-color:var(--mustard);color:#8a5a00}
 .act.fav.on{background:var(--heart-soft);border-color:var(--heart);color:var(--heart)}
+/* 三級收藏切換列 */
+.lvrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin:10px 0 0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.lvb{padding:11px 4px;font-weight:700;font-size:14px;color:var(--ink-2);border-left:1.5px solid var(--line)}
+.lvb:first-child{border-left:0}
+.lvb.on.l3{background:#fff3cf;color:#8a5a00;box-shadow:inset 0 -3px 0 #e8b52c}
+.lvb.on.l2{background:var(--heart-soft);color:var(--heart);box-shadow:inset 0 -3px 0 var(--heart)}
+.lvb.on.l1{background:#e6edf7;color:#2f4f8f;box-shadow:inset 0 -3px 0 #2f4f8f}
+.lvhint{font-size:12px;color:var(--ink-3);margin:4px 2px 0}
+.acts.two{grid-template-columns:1fr 1fr}
+/* 口袋圖鑑等級分頁籤 */
+.lvtabs{display:flex;gap:6px;margin:4px 0 10px;overflow-x:auto}
+.lvtab{flex:none;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--ink-2)}
+.lvtab .n{opacity:.6;margin-left:3px;font-size:12px}
+.lvtab.on.l3{background:#e8b52c;border-color:#e8b52c;color:#fff}
+.lvtab.on.l2{background:var(--heart);border-color:var(--heart);color:#fff}
+.lvtab.on.l1{background:#2f4f8f;border-color:#2f4f8f;color:#fff}
+.lvtab.on.l0{background:var(--ink);border-color:var(--ink);color:#fff}
+.lvic{font-size:13px;margin-right:2px}
+.lvic.l2,.lvb.l2 .hi,.lvtab.l2:not(.on) .hi{color:var(--heart)}
+.heart.l3,.heart.l1{font-size:22px}
 .act.vis.on{background:var(--done-soft);border-color:var(--done);color:var(--done)}
 .gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 12px;padding:0 16px;scrollbar-width:none;
   scroll-padding-inline:16px} /* 對齊點往內縮 16px，跟左右留白一致；不然一打開就會自動偏移 16px */
@@ -277,6 +297,22 @@ svg.only .cell:not(.fv) text{opacity:.25}
 .av .bg{fill:#fff}
 .av .tip{fill:var(--heart)}
 .av .ring{fill:none;stroke:var(--heart);stroke-width:3.2}
+.av.l3 .ring{stroke:url(#goldav);stroke-width:4.6}
+.av.l3 .tip{fill:#d9a521}
+.av .star{fill:#e8b52c;stroke:#fff;stroke-width:1.6}
+.av.l1 .ring{stroke:#2f4f8f;stroke-width:3.6}
+.av.l1 .ring.solo{fill:#2f4f8f;stroke:#fff}
+.av.l1 .tip{fill:#2f4f8f}
+.av .pinbg{fill:#2f4f8f;stroke:#fff;stroke-width:1.6}
+.av .pinic{fill:#fff}
+.av.done .ring{stroke:var(--done)}
+.av.done .tip{fill:var(--done)}
+.zb.star.on{background:#e8b52c;border-color:#e8b52c}
+/* 工具列愛心：跟 ⭐ 一樣大、黑邊紅心 */
+.ich{width:1.15em;height:1.15em;vertical-align:-.2em}
+.ich path{fill:var(--heart);stroke:#222;stroke-width:1.7;stroke-linejoin:round}
+.zb .ich{width:21px;height:21px}
+.zb.on .ich path,.lvtab.on .ich path{fill:#fff}
 .av .ring.solo{fill:var(--heart);stroke:#fff;stroke-width:2}
 .av image{pointer-events:none}
 .av.done image{filter:grayscale(1);opacity:.55}
@@ -528,6 +564,22 @@ const save = () => { try{ localStorage.setItem(KEY, JSON.stringify({...HIDDEN, .
 const isFav = id => !!pocket[id] && pocket[id].f !== 0;
 const hasSpend = id => { const p = pocket[id]; return !!(p && (p.m || p.note || (p.ph && p.ph.length))); };
 const isDone = id => !!(pocket[id] && pocket[id].v);
+/* 收藏等級：3＝⭐必去、2＝♥收藏、1＝📌標記；舊資料沒有 lv 一律當 ♥ */
+const LV = {3:{ic:"⭐", t:"必去"}, 2:{ic:"♥", t:"收藏"}, 1:{ic:"📌", t:"標記"}};
+/* 畫面上用的等級圖示：♥ 改用黑邊紅心 SVG，跟 ⭐📌 emoji 一樣大（文字訊息還是用 LV.ic） */
+const HEART_IC = `<svg class="ich" viewBox="0 0 24 24"><path d="M12 21s-7.8-4.8-9.6-9.6C1 8 3.1 4.2 7 4.2c2.2 0 3.7 1.2 5 3 1.3-1.8 2.8-3 5-3 3.9 0 6 3.8 4.6 7.2C19.8 16.2 12 21 12 21z"/></svg>`;
+const lvIcon = l => l === 2 ? HEART_IC : LV[l].ic;
+const levelOf = id => isFav(id) ? (pocket[id].lv || 2) : 0;
+function setLevel(id, lv){
+  if(levelOf(id) === lv){                  // 再按一次同一級＝取消
+    if(hasSpend(id)) pocket[id].f = 0; else delete pocket[id];
+  } else {
+    const pk = pocket[id] || (pocket[id] = {v:0});
+    if(!isFav(id)){ delete pk.f; pk.t = Date.now(); }
+    pk.lv = lv;
+  }
+  save();
+}
 function toggleFav(id){
   const pk = pocket[id];
   if(isFav(id)){
@@ -782,7 +834,7 @@ function nextAngle(){   // 從角色出發，往路線上第一個「夠遠」�
 /* ============================================================
    畫面狀態
    ============================================================ */
-const st = { tab:"explore", q:"", zone:"", country:"", type:"", hideDone:false, sort: NAV.pos ? "near" : "zone", only:false };
+const st = { tab:"explore", q:"", zone:"", country:"", type:"", hideDone:false, sort: NAV.pos ? "near" : "zone", only:false, star:false, lvTab:null };
 const norm = s => s.toLowerCase().replace(/[\s\-－]/g, "");
 function matchQ(e){
   if(!st.q) return true;
@@ -818,7 +870,9 @@ function cardHTML(e, mode, extra = ""){
       <div class="meta"><span class="booth">${esc(e.b)}</span><span>${flag(e.c)}</span>${e.t==="公司"?"<span>公司</span>":""}${extra}${list && pocket[e.id] && pocket[e.id].m ? `<span class="mtag">${money(pocket[e.id].m)}</span>` : ""}${list && pocket[e.id] && pocket[e.id].ph ? `<span>📷${pocket[e.id].ph.length}</span>` : ""}</div></div>
     ${list && !done && CELLS[e.b]
       ? `<button class="go${tg?" on":""}" data-go="${e.b}">${tg ? "導航中" : "前往"}</button>`
-      : `<button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋圖鑑">${HEART_SVG}</button>`}
+      : (levelOf(e.id) === 3 || levelOf(e.id) === 1
+          ? `<button class="heart l${levelOf(e.id)}" data-open="${e.id}" aria-label="改等級">${LV[levelOf(e.id)].ic}</button>`
+          : `<button class="heart${fav?" on":""}" data-fav="${e.id}" aria-label="${fav?"移出":"加入"}口袋圖鑑">${HEART_SVG}</button>`)}
   </div>`;
 }
 
@@ -855,8 +909,13 @@ function renderList(){
     $("#view").innerHTML = `<div class="empty"><div class="big">💌</div>口袋圖鑑還是空的<br>到「探索」按 ♥ 收藏想去的攤位</div>`;
     return;
   }
+  const cntLv = l => all.filter(e => levelOf(e.id) === l).length;
+  if(st.lvTab === null) st.lvTab = cntLv(3) ? 3 : 0;   // 第一次打開：有必去就先看必去
+  if(st.lvTab && !cntLv(st.lvTab)) st.lvTab = 0;
+  const inTab = e => !st.lvTab || levelOf(e.id) === st.lvTab;
   const doneAll = all.filter(e => isDone(e.id));
-  const todo = sortedTodo().filter(matchQ), done = doneAll.filter(matchQ);
+  const todo = sortedTodo().filter(matchQ).filter(inTab), done = doneAll.filter(matchQ).filter(inTab);
+  const lt = (l, t) => `<button class="lvtab l${l}${st.lvTab===l?" on":""}" data-lvtab="${l}">${t}${l ? `<span class="n">${cntLv(l)}</span>` : ""}</button>`;
   const sb = (k, t) => `<button class="chip${st.sort===k?" on":""}" data-sort="${k}">${t}</button>`;
   const total = spentTotal();
   // 上方：共花多少（有記帳才顯示），下面一排三顆功能鈕
@@ -864,13 +923,14 @@ function renderList(){
     <div class="sbtn"><button class="btn pri" id="pdf">匯出 PDF</button>
     <button class="btn" id="shareTxt">分享文字</button>
     <button class="btn${st.hideDone?" on":""}" id="hideDone">${st.hideDone?"顯示":"隱藏"}已逛過</button></div></div>
+    <div class="lvtabs">${lt(3,"⭐ 必去")}${lt(2,`<span class="hi">${HEART_IC}</span> 收藏`)}${lt(1,"📌 標記")}${lt(0,"全部")}</div>
     <div class="sortbar">排序 ${sb("near", NAV.pos ? "離我最近" : "離入口最近")}${sb("zone","依攤位號")}${sb("new","最新收藏")}</div>`;
   if(todo.length){
     html += `<div class="grp">還沒逛・想先去哪就按「前往」</div>` +
-      todo.map(e => cardHTML(e, "list", st.sort === "near" ? `<span class="dist">直線約 ${meters(straight(e.b))} m</span>` : "")).join("");
+      todo.map(e => cardHTML(e, "list", (st.lvTab ? "" : `<span class="lvic l${levelOf(e.id)}">${lvIcon(levelOf(e.id))}</span>`) + (st.sort === "near" ? `<span class="dist">直線約 ${meters(straight(e.b))} m</span>` : ""))).join("");
   }
   if(done.length && !st.hideDone) html += `<div class="grp">已逛過</div>` + done.map(e => cardHTML(e, "list")).join("");
-  if(spentOnly.length) html += `<div class="grp">🛍 有消費紀錄・沒收藏</div>` + spentOnly.filter(matchQ).map(e => cardHTML(e, "list")).join("");
+  if(spentOnly.length && !st.lvTab) html += `<div class="grp">🛍 有消費紀錄・沒收藏</div>` + spentOnly.filter(matchQ).map(e => cardHTML(e, "list")).join("");
   if(all.length && !todo.length && (st.hideDone || !done.length)) html += `<div class="empty">${EX.some(e=>isFav(e.id)&&!isDone(e.id)) ? "沒有符合搜尋的攤位" : "🎉 收藏的都逛完了！"}</div>`;
   html += `<button class="wipebtn" id="wipeOpen">🗑 清空口袋圖鑑</button>`;
   html += `<p class="note">「前往」會切到攤位圖，畫出沿著走道的路線。到了按「我到了」，那攤會自動打勾，再挑下一攤。<br>
@@ -961,17 +1021,23 @@ const ICON = {
 const mk = (p, inner, cls) => `<g class="mk ${cls}" style="--x:${p[0].toFixed(1)}px;--y:${p[1].toFixed(1)}px">${inner}</g>`;
 /* 疊在地圖上的東西：收藏愛心、集章站、路線、角色、旗子、被點起來的攤位 */
 /* 收藏的大頭貼圖釘：尖端指在攤位中心，上面是創作者 Logo；逛過的變灰、外框變綠 */
-const AV_Y = -28;   // 大頭貼圓心在尖端上方幾 px（螢幕像素）
+const AV_Y = -28;
+const AV_SC = {3:1.3, 2:1, 1:.75};   // 三級頭像大小   // 大頭貼圓心在尖端上方幾 px（螢幕像素）
 function avatarSVG(){
   let s = "";
   for(const e of EX){
     if(!isFav(e.id) || !CELLS[e.b] || e.b === SEL) continue;
-    const done = isDone(e.id);
-    s += mk(cen(e.b), e.logo
+    const done = isDone(e.id), lv = levelOf(e.id);
+    if(st.star && lv !== 3) continue;
+    const sc = AV_SC[lv];   // ⭐ 1.3 倍、♥ 1 倍、📌 0.75 倍
+    s += mk(cen(e.b), `<g transform="scale(${sc})">` + (e.logo
       ? `<path class="tip" d="M-6 ${AV_Y + 13}L0 0L6 ${AV_Y + 13}z"/><circle class="bg" cy="${AV_Y}" r="17"/>` +
         `<image href="${img(e.logo, 80)}" x="-15" y="${AV_Y - 15}" width="30" height="30" clip-path="url(#avc)" preserveAspectRatio="xMidYMid slice"/>` +
         `<circle class="ring" cy="${AV_Y}" r="16"/>` + (done ? `<circle class="ok" cx="12" cy="${AV_Y + 12}" r="6.5"/><text x="12" y="${AV_Y + 12}">✓</text>` : "")
-      : `<circle class="ring solo" r="9"/><text>${done ? "✓" : "♥"}</text>`, `av${done ? " done" : ""}`);
+      : `<circle class="ring solo" r="9"/><text>${done ? "✓" : "♥"}</text>`) +
+      (lv === 1 && !done ? `<g transform="translate(13 ${AV_Y - 13})"><circle class="pinbg" r="7.5"/><path class="pinic" d="M-1.8-5h3.6l-.6 3.4 2.3 1.8v1.2h-2.4L0 5.5-.9 1.4h-2.4V.2l2.3-1.8z"/></g>` : "") +
+      (lv === 3 && !done ? `<path class="star" transform="translate(13 ${AV_Y - 13}) scale(.62)" d="M0-10l2.9 6 6.6.9-4.8 4.6 1.2 6.5L0 4.9-5.9 8l1.2-6.5L-9.5-3.1l6.6-.9z"/>` : "") +
+      `</g>`, `av l${lv}${done ? " done" : ""}`);
   }
   return s;
 }
@@ -1022,13 +1088,14 @@ function renderMap(){
   if(!MAPD){ $("#view").innerHTML = `<div class="empty"><div class="big">🗺️</div><b>攤位圖整理中</b></div>`; return; }
   const H = MAPD.h, Y0 = MAPD.y0;
   $("#view").innerHTML = `<div class="maptools"><div class="grow"></div>
-      <button class="zb${st.only?" on":""}" data-only aria-label="只看收藏" title="只看收藏">♥</button>
+      <button class="zb star${st.star?" on":""}" data-star aria-label="只看必去" title="只看必去">⭐</button>
+      <button class="zb${st.only?" on":""}" data-only aria-label="只看收藏" title="只看收藏">${HEART_IC}</button>
       <button class="zb" data-zoom="1.6" aria-label="放大">＋</button>
       <button class="zb" data-zoom="0.625" aria-label="縮小">－</button>
       <button class="zb" data-zoom="fit" aria-label="看全圖">⤢</button></div>
     <div class="mapbox" id="mapbox"><div class="mapin" id="mapin">
       <svg id="mapsvg" width="${MAPD.w}" height="${H}" viewBox="0 ${Y0} ${MAPD.w} ${H}" class="${st.only?"only":""}">
-        <defs><clipPath id="avc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>
+        <defs><clipPath id="avc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath><linearGradient id="goldav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".5" stop-color="#e8b52c"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs>
         <g id="Lbase">${baseSVG()}</g><g id="Lover">${overlaySVG()}</g></svg></div>
       <div id="bubble" class="bubble" hidden></div>
       <div class="hud" id="hud"></div></div>
@@ -1137,7 +1204,9 @@ function tapAt(px, py){
   let fav = "", fd = 22;
   for(const e of EX){
     if(!isFav(e.id) || !CELLS[e.b] || e.b === SEL) continue;
-    const c = cen(e.b), [sx, sy] = toScreen(c[0], c[1]), d = Math.hypot(sx - px, sy + (e.logo ? AV_Y : 0) - py);
+    const lv = levelOf(e.id); if(st.star && lv !== 3) continue;
+    const dy = e.logo ? AV_Y * AV_SC[lv] : 0;
+    const c = cen(e.b), [sx, sy] = toScreen(c[0], c[1]), d = Math.hypot(sx - px, sy + dy - py);
     if(d < fd){ fd = d; fav = e.b; }
   }
   if(fav){ select(fav); return; }
@@ -1181,7 +1250,7 @@ function renderBubble(){
   const fav = isFav(e.id), here = NAV.pos === e.b;
   bb.innerHTML = `<div class="bt"><img alt="" src="${img(e.logo,80)}"><div style="min-width:0;flex:1">
       <div class="bn">${esc(e.n)}</div><div class="bm">${e.b}・${flag(e.c)}${isDone(e.id)?"・✓ 逛過":""}</div></div></div>
-    <div class="ba"><button class="b-fav${fav?" on":""}" data-fav="${e.id}" aria-label="收藏">${fav?"♥":"♡"}</button>
+    <div class="ba"><button class="b-fav${fav?" on":""}" ${fav ? `data-open="${e.id}"` : `data-fav="${e.id}"`} aria-label="收藏">${fav ? lvIcon(levelOf(e.id)) : "♡"}</button>
       <button class="b-go" data-go="${e.b}">${NAV.tgt === e.b ? "導航中" : "前往"}</button>
       <button class="b-here${here?" on":""}" data-here="${e.b}">${here?"我在這 ✓":"我在這"}</button>
       <button data-open="${e.id}">詳情</button></div>`;
@@ -1338,8 +1407,9 @@ function sheetHTML(e){
     <div class="where"><div class="code">${esc(e.b)}</div>
       <div class="grow">${e.zone} 區<small>${onMap ? "在攤位圖上看位置" : "平面圖上暫時找不到這攤"}</small></div>
       ${onMap ? `<button class="mapgo" data-goto="${e.b}">地圖 ›</button><button class="mapgo" data-go="${e.b}">前往</button>` : ""}</div>
-    <div class="acts">
-      <button class="act fav${fav?" on":""}" data-fav="${e.id}">${fav?"♥ 已收藏":"♡ 加入口袋"}</button>
+    <div class="lvrow">${[3,2,1].map(l => `<button class="lvb l${l}${levelOf(e.id)===l?" on":""}" data-lv="${l}" data-id="${e.id}"><span class="hi">${lvIcon(l)}</span> ${LV[l].t}</button>`).join("")}</div>
+    <p class="lvhint">${levelOf(e.id) ? "再按一次同一格＝移出口袋圖鑑" : "選一個等級加入口袋圖鑑"}</p>
+    <div class="acts two">
       <button class="act vis${done?" on":""}" data-done="${e.id}">${done?"✓ 逛過了":"□ 標記逛過"}</button>
       <button class="act spend${pk.m||pk.note||(pk.ph&&pk.ph.length)?" on":""}" data-spend="${e.id}">${pk.m ? money(pk.m) : "$ 花了多少"}</button>
     </div>
@@ -1392,7 +1462,7 @@ document.addEventListener("scroll", ev => {   // 作品圖捲到底時藏起那�
    ============================================================ */
 function leaveSheetThen(fn){ if(openId){ afterClose = fn; closeSheet(); } else fn(); }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-spend],[data-phdel],#spSave,#spCancel,#spDel,[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#pdf,#pdfShare,#pdfX,#wipeOpen,#wipeFav,#wipeAll,#wipeX,#shareTxt,#iabCopy,#iabX,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
+  const t = ev.target.closest("[data-spend],[data-phdel],#spSave,#spCancel,#spDel,[data-gal],[data-go],[data-here],[data-goto],[data-zoom],[data-only],[data-star],[data-lv],[data-lvtab],[data-sort],[data-cal],[data-calx],[data-fav],[data-done],[data-open],[data-close],[data-zone],[data-country],[data-type],[data-more],.tab,#hideDone,#pdf,#pdfShare,#pdfX,#wipeOpen,#wipeFav,#wipeAll,#wipeX,#shareTxt,#iabCopy,#iabX,#clr,#scrim,#arrive,#navClose,#compassToggle,#compassBtn");
   if(!t) return;
   if(t.dataset.gal){
     const g = t.parentElement.querySelector(".gallery");
@@ -1421,6 +1491,14 @@ document.addEventListener("click", ev => {
     else zoomAt(+t.dataset.zoom, b.clientWidth / 2, b.clientHeight / 2);
     return;
   }
+  if(t.dataset.star !== undefined){ st.star = !st.star; t.classList.toggle("on", st.star); repaintOverlay(); return; }
+  if(t.dataset.lvtab !== undefined){ st.lvTab = +t.dataset.lvtab; render(); return; }
+  if(t.dataset.lv){
+    const id = t.dataset.id, lv = +t.dataset.lv, was = levelOf(id);
+    setLevel(id, lv); refresh();
+    toast(levelOf(id) ? `${LV[lv].ic} 已設為「${LV[lv].t}」` : "已移出口袋圖鑑");
+    track("fav_level", {booth: BY_ID[id].b, from: was, to: levelOf(id)}); return;
+  }
   if(t.dataset.only !== undefined){ st.only = !st.only; t.classList.toggle("on", st.only); $("#mapsvg").classList.toggle("only", st.only); return; }
   if(t.dataset.sort){ st.sort = t.dataset.sort; render(); return; }
   if(t.dataset.cal){ doCal(t.dataset.cal); return; }
@@ -1435,7 +1513,7 @@ document.addEventListener("click", ev => {
   }
   if(t.dataset.fav){
     toggleFav(t.dataset.fav); refresh();
-    { const e = BY_ID[t.dataset.fav]; track(isFav(t.dataset.fav) ? "fav_add" : "fav_remove", {booth: e.b, zone: e.zone}); }
+    { const e = BY_ID[t.dataset.fav]; track(isFav(t.dataset.fav) ? "fav_add" : "fav_remove", {booth: e.b, zone: e.zone, level: levelOf(t.dataset.fav)}); }
     toast(isFav(t.dataset.fav) ? "♥ 已加入口袋圖鑑" : "已移出口袋圖鑑"); return;
   }
   if(t.dataset.done){ toggleDone(t.dataset.done); refresh(); return; }
@@ -1539,7 +1617,10 @@ function copyText(txt, ok){
 function exportGroups(){
   const fav = EX.filter(e => isFav(e.id)), spentOnly = EX.filter(e => !isFav(e.id) && hasSpend(e.id));
   const g = [];
-  if(fav.length) g.push({t: "收藏的創作者", list: fav});
+  for(const l of [3, 2, 1]){
+    const list = fav.filter(e => levelOf(e.id) === l);
+    if(list.length) g.push({t: LV[l].t, lv: l, list});
+  }
   if(spentOnly.length) g.push({t: "有消費紀錄・沒收藏", list: spentOnly});
   return g;
 }
@@ -1553,7 +1634,7 @@ function listText(){
   const url = e => { const u = e.ig || e.fb || e.web || officialURL(e); return u ? `\n　${u}` : ""; };
   const total = spentTotal();
   return "🎨 我的 2026 台中國際插畫博覽會口袋圖鑑\n" +
-    exportGroups().map(g => `\n—— ${g.t} ——\n` + g.list.map(e => `${isDone(e.id) ? "✓" : "・"} ${e.b}　${e.n}${m(e)}${nt(e)}${url(e)}`).join("\n")).join("\n") +
+    exportGroups().map(g => `\n—— ${g.lv ? LV[g.lv].ic + " " : "🛍 "}${g.t}${g.lv ? `（${g.list.length}）` : ""} ——\n` + g.list.map(e => `${isDone(e.id) ? "✓" : "・"} ${e.b}　${e.n}${m(e)}${nt(e)}${url(e)}`).join("\n")).join("\n") +
     (total ? `\n\n共花 ${money(total)}` : "") + `\n\n（非官方逛展小幫手 ${SITE}）`;
 }
 async function shareText(){
@@ -1603,6 +1684,26 @@ function fitText(ctx, s, maxW){                         // 太長就截斷加「
   let t = s; while(t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1);
   return t + "…";
 }
+/* PDF 用的等級圖示：用路徑畫，跟網頁一樣是黑邊（cx, cy＝中心，s＝大小） */
+function drawLv(ctx, lv, cx, cy, s){
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s / 24, s / 24);
+  ctx.lineJoin = "round"; ctx.strokeStyle = "#222"; ctx.lineWidth = 1.7;
+  if(lv === 3){
+    const p = new Path2D("M0-11l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L0 5.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z");
+    ctx.fillStyle = "#f6c143"; ctx.fill(p); ctx.stroke(p);
+  } else if(lv === 2){
+    ctx.translate(-12, -12.5);
+    const p = new Path2D("M12 21s-7.8-4.8-9.6-9.6C1 8 3.1 4.2 7 4.2c2.2 0 3.7 1.2 5 3 1.3-1.8 2.8-3 5-3 3.9 0 6 3.8 4.6 7.2C19.8 16.2 12 21 12 21z");
+    ctx.fillStyle = "#e0457b"; ctx.fill(p); ctx.stroke(p);
+  } else {
+    ctx.rotate(Math.PI / 4);   // 斜放的圖釘
+    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, 12); ctx.strokeStyle = "#555"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = "#222"; ctx.lineWidth = 1.7;
+    const p = new Path2D("M-6-10h12l-2 5 4 5h-16l4-5z");
+    ctx.fillStyle = "#e5483b"; ctx.fill(p); ctx.stroke(p);
+  }
+  ctx.restore();
+}
 function rrect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 function coverDraw(ctx, im, x, y, s){                   // 圖片置中裁成正方形畫進去
   const k = Math.max(s / im.width, s / im.height), w = im.width * k, h = im.height * k;
@@ -1638,7 +1739,7 @@ async function makePDF(progress){
   // 先算好每一列的高度
   const items = [];
   for(const g of groups){
-    items.push({grp: g.t, h: 30});
+    items.push({grp: g.t, lv: g.lv, n: g.list.length, h: 30});
     for(const e of g.list){
       const pk = pocket[e.id] || {};
       meas.font = f(400, 10);
@@ -1665,7 +1766,10 @@ async function makePDF(progress){
     if(y + need > bottom) newPage();
     const ctx = pg.ctx;
     if(it.grp){
-      ctx.font = f(800, 12); ctx.fillStyle = C.mainInk; ctx.fillText(it.grp, M, y + 18);
+      let gx = M;
+      if(it.lv){ drawLv(ctx, it.lv, M + 7, y + 13.5, 14); gx += 19; }
+      ctx.font = f(800, 12); ctx.fillStyle = C.mainInk; ctx.fillText(it.grp, gx, y + 18);
+      if(it.lv){ const w = ctx.measureText(it.grp).width; ctx.font = f(700, 10); ctx.fillStyle = C.ink3; ctx.fillText(`${it.n} 攤`, gx + w + 6, y + 18); }
       ctx.fillStyle = C.main; ctx.fillRect(M, y + 24, 26, 2);
       y += it.h; return;
     }
@@ -1729,7 +1833,7 @@ async function makePDF(progress){
       ctx.font = f(800, 20); ctx.fillStyle = C.ink; ctx.fillText("我的台中國際插畫博覽會口袋圖鑑", M, M + 18);
       ctx.font = f(400, 10); ctx.fillStyle = C.ink3; ctx.fillText("2026 台中國際插畫博覽會・12/24（四）– 12/27（日）・臺中國際會展中心", M, M + 38);
       ctx.font = f(700, 11); ctx.fillStyle = C.ink2;
-      ctx.fillText(`收藏 ${fav.length} 攤・已逛 ${fav.filter(e => isDone(e.id)).length} 攤${total ? `・共花 ${money(total)}` : ""}・匯出於 ${d}`, M, M + 58);
+      ctx.fillText(`必去 ${fav.filter(e => levelOf(e.id) === 3).length}・收藏 ${fav.filter(e => levelOf(e.id) === 2).length}・標記 ${fav.filter(e => levelOf(e.id) === 1).length}・已逛 ${fav.filter(e => isDone(e.id)).length} 攤${total ? `・共花 ${money(total)}` : ""}・匯出於 ${d}`, M, M + 58);
       ctx.font = f(400, 9.5); ctx.fillStyle = C.ink3; ctx.fillText("藍色的 Instagram ↗、Facebook ↗、網站 ↗ 都可以直接點開。", M, M + 74);
     } else {
       ctx.font = f(700, 10); ctx.fillStyle = C.ink3; ctx.fillText("我的台中國際插畫博覽會口袋圖鑑（續）", M, M + 6);
