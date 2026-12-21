@@ -1344,9 +1344,9 @@ function sheetHTML(e){
       <button class="arw r" data-gal="1" aria-label="下一張">›</button></div>
       <p class="credit">作品 © ${e.ig ? `<a href="${esc(e.ig)}" target="_blank" rel="noopener">${esc(e.n)}</a>` : esc(e.n)}・圖片來源：${e.x ? `插畫博覽會官網（${esc(e.src)}資料）` : `<a href="https://illustrationtaipei.com/taichung/exhibitors/${e.id}" target="_blank" rel="noopener">台中國際插畫博覽會官網</a>`}</p>` : ""}
     ${e.x ? `<p class="xnote">${e.src === "官方攤位圖"
-      ? (e.ig ? "官網台中場還沒有這位創作者的介紹，名稱和攤位依官方攤位圖整理，IG 帳號依大會官方 IG 的介紹貼文。"
-              : "官網台中場還沒有這位創作者的介紹，名稱和攤位依官方攤位圖整理。可以按下方「搜尋 IG」找找看。")
-      : `官網台中場還沒有這位創作者的介紹，以下是創作者參加${esc(e.src)}時提供的資料，攤位依今年官方攤位圖。`}</p>` : ""}
+      ? (e.ig ? "📮 攤位資訊整理自大會的攤位圖和官方 IG 介紹，想多認識這位創作者，可以點下方 IG 看看作品 👇"
+              : "📮 攤位資訊整理自大會的攤位圖，想多認識這位創作者，可以按下方「搜尋 IG」找找看 👇")
+      : `📮 介紹和作品圖來自創作者參加${esc(e.src)}時的分享，攤位依今年大會的攤位圖。`}</p>` : ""}
     ${e.d ? `<h3>品牌介紹 <small>（點文字展開）</small></h3><p class="more-txt" data-more>${esc(clean(e.d))}</p>` : ""}
     ${e.g && e.g !== e.d ? `<h3>商品與服務</h3><p class="more-txt" data-more>${esc(clean(e.g))}</p>` : ""}
     <div class="links">${link(e.ig,"Instagram")}${link(e.fb,"Facebook")}${link(e.web,"作品集網站")}
